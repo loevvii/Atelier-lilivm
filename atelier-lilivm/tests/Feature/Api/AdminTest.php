@@ -1,0 +1,195 @@
+<?php
+
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+
+test('guests and customers cannot access admin endpoints', function () {
+    $this->getJson('/api/admin/dashboard')->assertUnauthorized();
+
+    $customer = User::factory()->create();
+
+    Sanctum::actingAs($customer);
+
+    $this->getJson('/api/admin/dashboard')->assertForbidden();
+    $this->getJson('/api/admin/products')->assertForbidden();
+    $this->getJson('/api/admin/categories')->assertForbidden();
+    $this->getJson('/api/admin/orders')->assertForbidden();
+});
+
+test('administrators can create, update, and delete products', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create(['slug' => 'art-prints']);
+
+    Sanctum::actingAs($admin);
+
+    $this->postJson('/api/admin/products', [
+        'category_id' => $category->id,
+        'name' => 'New Moon Print',
+        'description' => 'A new placeholder print.',
+        'product_type' => Product::TYPE_ART_PRINT,
+        'price' => 750,
+        'stock' => 5,
+    ])->assertCreated()
+        ->assertJsonPath('data.slug', 'new-moon-print')
+        ->assertJsonPath('data.price', '750.00')
+        ->assertJsonPath('data.category.slug', 'art-prints');
+
+    $product = Product::query()->where('slug', 'new-moon-print')->firstOrFail();
+
+    $this->patchJson("/api/admin/products/{$product->slug}", [
+        'name' => 'Updated Moon Print',
+        'price' => 800,
+        'is_active' => false,
+    ])->assertOk()
+        ->assertJsonPath('data.name', 'Updated Moon Print')
+        ->assertJsonPath('data.price', '800.00')
+        ->assertJsonPath('data.is_active', false);
+
+    $this->deleteJson("/api/admin/products/{$product->slug}")->assertNoContent();
+
+    $this->assertDatabaseMissing('products', ['id' => $product->id]);
+});
+
+test('administrators can upload and replace product images', function () {
+    Storage::fake('public');
+
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create();
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p9sAAAAASUVORK5CYII=');
+
+    Sanctum::actingAs($admin);
+
+    $this->post('/api/admin/products', [
+        'category_id' => $category->id,
+        'name' => 'Image Print',
+        'product_type' => Product::TYPE_ART_PRINT,
+        'price' => 500,
+        'stock' => 5,
+        'image' => UploadedFile::fake()->createWithContent('print.png', $png),
+    ], ['Accept' => 'application/json'])->assertCreated();
+
+    $product = Product::query()->where('slug', 'image-print')->firstOrFail();
+
+    expect($product->image)->not->toBeNull();
+    Storage::disk('public')->assertExists($product->image);
+});
+
+test('product creation validates required fields', function () {
+    $admin = User::factory()->admin()->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->postJson('/api/admin/products', [])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['category_id', 'name', 'product_type', 'price', 'stock']);
+});
+
+test('administrators can manage collections', function () {
+    $admin = User::factory()->admin()->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->postJson('/api/admin/categories', [
+        'name' => 'Seasonal Releases',
+        'description' => 'Limited seasonal collections.',
+    ])->assertCreated()
+        ->assertJsonPath('data.slug', 'seasonal-releases');
+
+    $category = Category::query()->where('slug', 'seasonal-releases')->firstOrFail();
+
+    $this->patchJson("/api/admin/categories/{$category->slug}", [
+        'name' => 'Seasonal Collection',
+    ])->assertOk()
+        ->assertJsonPath('data.name', 'Seasonal Collection');
+
+    $this->deleteJson("/api/admin/categories/{$category->slug}")->assertNoContent();
+
+    $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+});
+
+test('administrators cannot delete a collection that still has products', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create();
+    Product::factory()->for($category)->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->deleteJson("/api/admin/categories/{$category->slug}")
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('category');
+});
+
+test('administrators can see inactive products', function () {
+    $admin = User::factory()->admin()->create();
+    Product::factory()->create(['is_active' => false]);
+
+    Sanctum::actingAs($admin);
+
+    $this->getJson('/api/admin/products')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.is_active', false);
+});
+
+test('administrators can list all orders and update status', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    $order = Order::factory()->for($customer)->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->getJson('/api/admin/orders')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $order->id);
+
+    $this->patchJson("/api/admin/orders/{$order->id}", [
+        'status' => Order::STATUS_SHIPPED,
+    ])->assertOk()
+        ->assertJsonPath('data.status', 'shipped');
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_SHIPPED);
+});
+
+test('administrators cannot set an invalid order status', function () {
+    $admin = User::factory()->admin()->create();
+    $order = Order::factory()->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->patchJson("/api/admin/orders/{$order->id}", [
+        'status' => 'lost',
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
+});
+
+test('the admin dashboard summarizes the store', function () {
+    $admin = User::factory()->admin()->create();
+    $customer = User::factory()->create();
+    $category = Category::factory()->create();
+    $product = Product::factory()->for($category)->create([
+        'stock' => 2,
+        'is_active' => true,
+    ]);
+    $order = Order::factory()->for($customer)->create([
+        'status' => Order::STATUS_DELIVERED,
+        'total' => 1250,
+    ]);
+
+    Sanctum::actingAs($admin);
+
+    $this->getJson('/api/admin/dashboard')
+        ->assertOk()
+        ->assertJsonPath('totals.products', 1)
+        ->assertJsonPath('totals.categories', 1)
+        ->assertJsonPath('totals.customers', 1)
+        ->assertJsonPath('totals.orders', 1)
+        ->assertJsonPath('totals.revenue', '1250.00')
+        ->assertJsonPath('low_stock_products.0.id', $product->id)
+        ->assertJsonPath('recent_orders.0.id', $order->id);
+});

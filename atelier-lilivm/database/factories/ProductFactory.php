@@ -26,6 +26,7 @@ class ProductFactory extends Factory
             'name' => Str::title($name),
             'slug' => Str::slug($name),
             'description' => fake()->paragraph(),
+            'product_type' => Product::TYPE_ART_PRINT,
             'price' => fake()->randomFloat(2, 5, 500),
             'stock' => fake()->numberBetween(0, 100),
             'image' => null,

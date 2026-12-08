@@ -26,6 +26,24 @@ use Illuminate\Support\Carbon;
 #[Fillable(['user_id', 'order_number', 'total', 'status', 'shipping_address'])]
 class Order extends Model
 {
+    public const STATUS_PENDING = 'pending';
+
+    public const STATUS_PROCESSING = 'processing';
+
+    public const STATUS_SHIPPED = 'shipped';
+
+    public const STATUS_DELIVERED = 'delivered';
+
+    public const STATUS_CANCELLED = 'cancelled';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_PROCESSING,
+        self::STATUS_SHIPPED,
+        self::STATUS_DELIVERED,
+        self::STATUS_CANCELLED,
+    ];
+
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
 

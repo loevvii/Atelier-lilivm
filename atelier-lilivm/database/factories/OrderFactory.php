@@ -22,7 +22,7 @@ class OrderFactory extends Factory
             'user_id' => User::factory(),
             'order_number' => 'ORD-'.fake()->unique()->numerify('########'),
             'total' => 0,
-            'status' => 'pending',
+            'status' => Order::STATUS_PENDING,
             'shipping_address' => fake()->address(),
         ];
     }

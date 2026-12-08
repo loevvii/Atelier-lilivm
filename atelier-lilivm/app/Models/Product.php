@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * @property int $id
@@ -19,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $slug
  * @property string|null $description
+ * @property string $product_type
  * @property string $price
  * @property int $stock
  * @property string|null $image
@@ -29,11 +31,50 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, CartItem> $cartItems
  * @property-read Collection<int, OrderItem> $orderItems
  */
-#[Fillable(['category_id', 'name', 'slug', 'description', 'price', 'stock', 'image', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'product_type', 'price', 'stock', 'image', 'is_active'])]
 class Product extends Model
 {
+    public const TYPE_ART_PRINT = 'art_print';
+
+    public const TYPE_STICKER = 'sticker';
+
+    public const TYPE_PIN = 'pin';
+
+    public const TYPES = [
+        self::TYPE_ART_PRINT,
+        self::TYPE_STICKER,
+        self::TYPE_PIN,
+    ];
+
     /** @use HasFactory<ProductFactory> */
     use HasFactory;
+
+    /**
+     * Get the route key for the model.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /**
+     * Generate a unique slug for a product name.
+     */
+    public static function generateUniqueSlug(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'product';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId !== null, fn (Builder $query): Builder => $query->whereKeyNot($ignoreId))
+            ->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
+    }
 
     /**
      * Get the attributes that should be cast.
