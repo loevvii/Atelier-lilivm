@@ -17,8 +17,32 @@ export type Product = {
     stock: number;
     image_url: string | null;
     is_active: boolean;
+    created_at: string;
+    updated_at: string;
     category?: Category;
 };
+
+export type ProductVariant = {
+    id: string;
+    label: string;
+    price: number;
+    stock: number;
+};
+
+export type CatalogProduct = Product & {
+    numericPrice: number;
+    featured: boolean;
+    variants: ProductVariant[];
+    defaultVariantId: string | null;
+};
+
+export type AvailabilityFilter = 'all' | 'in-stock' | 'out-of-stock';
+
+export type CatalogSort =
+    | 'featured'
+    | 'name-asc'
+    | 'price-asc'
+    | 'price-desc';
 
 export type PaginationLink = {
     url: string | null;

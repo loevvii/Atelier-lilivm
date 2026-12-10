@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Admin;
 
+use App\Actions\ProductImageManager;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Admin\StoreProductRequest;
 use App\Http\Requests\Api\Admin\UpdateProductRequest;
@@ -13,7 +14,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -82,7 +82,7 @@ class ProductController extends Controller
     /**
      * Create a product.
      */
-    public function store(StoreProductRequest $request): JsonResponse
+    public function store(StoreProductRequest $request, ProductImageManager $images): JsonResponse
     {
         $data = $request->safe()->except('image');
 
@@ -94,7 +94,7 @@ class ProductController extends Controller
 
         $image = $request->file('image');
         if ($image instanceof UploadedFile) {
-            $data['image'] = $image->store('products', 'public');
+            $data['image'] = $images->store($image);
         }
 
         $product = Product::query()->create($data);
@@ -115,7 +115,7 @@ class ProductController extends Controller
     /**
      * Update a product.
      */
-    public function update(UpdateProductRequest $request, Product $product): ProductResource
+    public function update(UpdateProductRequest $request, Product $product, ProductImageManager $images): ProductResource
     {
         $data = $request->safe()->except('image');
 
@@ -125,11 +125,7 @@ class ProductController extends Controller
 
         $image = $request->file('image');
         if ($image instanceof UploadedFile) {
-            if ($product->image) {
-                Storage::disk('public')->delete($product->image);
-            }
-
-            $data['image'] = $image->store('products', 'public');
+            $data['image'] = $images->replace($image, $product->image);
         }
 
         $product->update($data);
@@ -140,11 +136,9 @@ class ProductController extends Controller
     /**
      * Delete a product and its stored image.
      */
-    public function destroy(Product $product): Response
+    public function destroy(Product $product, ProductImageManager $images): Response
     {
-        if ($product->image) {
-            Storage::disk('public')->delete($product->image);
-        }
+        $images->delete($product->image);
 
         $product->delete();
 

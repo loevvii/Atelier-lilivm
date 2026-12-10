@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { Reveal } from '@/components/reveal';
 import { Pagination } from '@/components/storefront/pagination';
 import { ProductCard } from '@/components/storefront/product-card';
 import type { Category, Paginated, Product } from '@/types';
@@ -18,7 +19,7 @@ export default function Collection({ category, products }: Props) {
                     href="/shop"
                     className="text-xs uppercase tracking-[0.22em] text-[#a08f79] hover:text-[#2f2a24]"
                 >
-                    ← Back to the shop
+                    ← Back to shop
                 </Link>
 
                 <p className="mt-8 text-xs uppercase tracking-[0.3em] text-[#a08f79]">
@@ -36,8 +37,10 @@ export default function Collection({ category, products }: Props) {
 
                 {products.data.length > 0 ? (
                     <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {products.data.map((product) => (
-                            <ProductCard key={product.id} product={product} />
+                        {products.data.map((product, index) => (
+                            <Reveal key={product.id} delay={index * 60}>
+                                <ProductCard product={product} />
+                            </Reveal>
                         ))}
                     </div>
                 ) : (

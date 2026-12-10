@@ -1,50 +1,70 @@
-import { Head, Link } from '@inertiajs/react';
-import { PlaceholderPanel } from '@/components/storefront/placeholder-panel';
+import { Head, router, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
+import { OrderReceipt } from '@/components/orders/order-receipt';
+import { Container } from '@/components/storefront/container';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { getMockOrder } from '@/lib/mock-orders';
+import type { MockOrder } from '@/types';
 
 export default function OrderConfirmation() {
+    const page = usePage();
+    const query = page.url.split('?')[1] ?? '';
+    const orderNumber = new URLSearchParams(query).get('order');
+    const [order, setOrder] = useState<MockOrder | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        setIsLoading(true);
+        setOrder(orderNumber ? getMockOrder(orderNumber) : null);
+        setIsLoading(false);
+    }, [orderNumber]);
+
     return (
         <>
             <Head title="Order confirmation" />
 
-            <div className="mx-auto max-w-4xl px-6 py-12">
-                <PlaceholderPanel
-                    title="Order confirmation"
-                    description="This page is a placeholder for the post-checkout confirmation screen. Display the order number, purchased items, shipping address, and total here."
-                >
-                    <div className="space-y-4 text-sm leading-6 text-[#6f6558]">
-                        <div className="rounded-xl border border-dashed border-[#d9cfc0] p-6">
-                            <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
-                                Order number
-                            </p>
-                            <p className="mt-2 font-serif text-2xl text-[#2f2a24]">
-                                AL-YYYYMMDD-XXXXXXXX
-                            </p>
-                            <p className="mt-2">
-                                Replace with the `order_number` returned by{' '}
-                                <code className="rounded bg-[#efe6d8] px-1.5 py-0.5">
-                                    POST /api/checkout
-                                </code>
-                                .
-                            </p>
-                        </div>
+            <section className="border-b border-atelier-border">
+                <Container className="py-12 lg:py-16">
+                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        Order confirmation
+                    </p>
+                    <h1 className="mt-3 max-w-2xl text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
+                        {isLoading
+                            ? 'Loading your order.'
+                            : order
+                              ? 'Order confirmed.'
+                              : 'Order not found.'}
+                    </h1>
+                    <p className="mt-4 max-w-xl text-sm leading-7 text-atelier-muted">
+                        {isLoading
+                            ? 'Retrieving your simulated order from this device.'
+                            : order
+                              ? 'Your order has been saved locally. This demonstration does not process payment or change inventory.'
+                              : 'The confirmation link may be incomplete, or the order was saved on another device.'}
+                    </p>
+                </Container>
+            </section>
 
-                        <div className="flex flex-wrap gap-3">
-                            <Link
-                                href="/orders"
-                                className="rounded-full bg-[#2f2a24] px-5 py-2.5 text-sm text-[#f6f1e8]"
-                            >
-                                View order history
-                            </Link>
-                            <Link
-                                href="/shop"
-                                className="rounded-full border border-[#d9cfc0] px-5 py-2.5 text-sm text-[#6f6558]"
-                            >
-                                Back to the shop
-                            </Link>
+            <section>
+                <Container className="py-10 lg:py-14">
+                    {isLoading ? (
+                        <div className="border border-atelier-border bg-atelier-surface px-6 py-16 text-center text-sm text-atelier-muted">
+                            Loading order details…
                         </div>
-                    </div>
-                </PlaceholderPanel>
-            </div>
+                    ) : order ? (
+                        <OrderReceipt order={order} />
+                    ) : (
+                        <EmptyState
+                            title="We couldn't find that order."
+                            description="Return to the shop to start a new order. If you just completed checkout, refresh the page and try the confirmation link again."
+                            action={{
+                                label: 'Return to the shop',
+                                onClick: () => router.visit('/shop'),
+                            }}
+                        />
+                    )}
+                </Container>
+            </section>
         </>
     );
 }

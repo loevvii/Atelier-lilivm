@@ -6,41 +6,43 @@ export function ProductCard({ product }: { product: Product }) {
     return (
         <Link
             href={`/shop/${product.slug}`}
-            className="group block rounded-2xl border border-[#e2d9cb] bg-[#fffdf8] p-3 transition hover:border-[#b9a98f]"
+            className="group block h-full focus-visible:ring-2 focus-visible:ring-atelier-ink focus-visible:ring-offset-2 focus-visible:ring-offset-atelier-bg focus-visible:outline-none"
         >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-xl border border-[#e2d9cb] bg-[#efe6d8]">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] border border-atelier-border bg-atelier-surface">
                 {product.image_url ? (
                     <img
                         src={product.image_url}
                         alt={product.name}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                        className="h-full w-full object-cover transition-opacity duration-500 group-hover:opacity-90"
                     />
                 ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-                        <div className="h-12 w-12 rounded-full border border-dashed border-[#b9a98f]" />
-                        <p className="text-[11px] uppercase tracking-[0.24em] text-[#a08f79]">
-                            Artwork placeholder
+                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                        <span className="h-10 w-10 border border-atelier-border" />
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                            Image placeholder
                         </p>
                     </div>
                 )}
             </div>
-            <div className="mt-4 px-2 pb-2">
-                <p className="text-[11px] uppercase tracking-[0.22em] text-[#a08f79]">
-                    {product.category?.name ??
-                        formatLabel(product.product_type)}
-                </p>
-                <h3 className="mt-1 font-serif text-lg leading-6 text-[#2f2a24]">
-                    {product.name}
-                </h3>
-                <div className="mt-3 flex items-center justify-between text-sm text-[#6f6558]">
-                    <span>{formatPrice(product.price)}</span>
-                    <span>
-                        {product.stock > 0
-                            ? `${product.stock} in stock`
-                            : 'Out of stock'}
-                    </span>
+
+            <div className="mt-4 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        {product.category?.name ??
+                            formatLabel(product.product_type)}
+                    </p>
+                    <h3 className="mt-1 text-sm font-medium leading-5 text-atelier-ink">
+                        {product.name}
+                    </h3>
                 </div>
+                <p className="shrink-0 text-sm text-atelier-ink">
+                    {formatPrice(product.price)}
+                </p>
             </div>
+
+            {product.stock === 0 ? (
+                <p className="mt-1 text-xs text-atelier-muted">Out of stock</p>
+            ) : null}
         </Link>
     );
 }

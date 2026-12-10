@@ -1,5 +1,13 @@
 import { Head, Link } from '@inertiajs/react';
-import { ProductCard } from '@/components/storefront/product-card';
+import { ArrowUpRight } from 'lucide-react';
+import { Reveal } from '@/components/reveal';
+import { Container } from '@/components/storefront/container';
+import { ProductGrid } from '@/components/storefront/product-grid';
+import { SectionHeader } from '@/components/storefront/section-header';
+import {
+    preferredCategoryOrder,
+    storefrontContent,
+} from '@/data/storefront';
 import type { Category, Product } from '@/types';
 
 type Props = {
@@ -8,118 +16,173 @@ type Props = {
 };
 
 export default function Home({ categories, featuredProducts }: Props) {
+    const content = storefrontContent;
+
+    const orderedCategories = [...categories].sort((a, b) => {
+        const aIndex = preferredCategoryOrder.indexOf(a.slug);
+        const bIndex = preferredCategoryOrder.indexOf(b.slug);
+
+        if (aIndex === -1 && bIndex === -1) {
+            return a.name.localeCompare(b.name);
+        }
+
+        if (aIndex === -1) {
+            return 1;
+        }
+
+        if (bIndex === -1) {
+            return -1;
+        }
+
+        return aIndex - bIndex;
+    });
+
     return (
         <>
-            <Head title="Atelier Lilivm" />
+            <Head title="Home">
+                <meta name="description" content={content.hero.description} />
+            </Head>
 
-            <section className="mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-                <div>
-                    <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                        Independent artist storefront
-                    </p>
-                    <h1 className="mt-5 max-w-xl font-serif text-5xl leading-[1.05] text-[#2f2a24] lg:text-6xl">
-                        Small works, printed and pinned with care.
-                    </h1>
-                    <p className="mt-6 max-w-lg text-base leading-7 text-[#6f6558]">
-                        Art prints, stickers, and enamel pins from an independent
-                        atelier. This is placeholder storefront copy — replace
-                        it with the artist's own introduction.
-                    </p>
-                    <div className="mt-8 flex flex-wrap gap-3">
-                        <Link
-                            href="/shop"
-                            className="rounded-full bg-[#2f2a24] px-6 py-3 text-sm text-[#f6f1e8]"
-                        >
-                            Browse the shop
-                        </Link>
-                        <Link
-                            href="/about"
-                            className="rounded-full border border-[#b9a98f] px-6 py-3 text-sm text-[#2f2a24]"
-                        >
-                            About the artist
-                        </Link>
-                    </div>
-                </div>
-
-                <div className="relative min-h-72 overflow-hidden rounded-[2rem] border border-[#e2d9cb] bg-[#efe6d8]">
-                    <div className="absolute inset-6 border border-dashed border-[#c9bba7]" />
-                    <div className="flex h-full min-h-72 items-center justify-center p-10 text-center">
-                        <div>
-                            <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                                Featured artwork
-                            </p>
-                            <p className="mt-3 font-serif text-2xl text-[#6f6558]">
-                                Replace with the artist's hero image
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section className="mx-auto max-w-6xl px-6 pb-16">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                    Collections
-                </p>
-                <h2 className="mt-2 font-serif text-3xl">Shop by collection</h2>
-
-                <div className="mt-6 grid gap-4 md:grid-cols-3">
-                    {categories.map((category) => (
-                        <Link
-                            key={category.id}
-                            href={`/collections/${category.slug}`}
-                            className="rounded-2xl border border-[#e2d9cb] bg-[#fffdf8] p-6 transition hover:border-[#b9a98f]"
-                        >
-                            <p className="text-xs uppercase tracking-[0.24em] text-[#a08f79]">
-                                {category.products_count ?? 0} pieces
-                            </p>
-                            <h3 className="mt-3 font-serif text-2xl">
-                                {category.name}
-                            </h3>
-                            <p className="mt-2 text-sm leading-6 text-[#6f6558]">
-                                {category.description ??
-                                    'Editable collection description.'}
-                            </p>
-                        </Link>
-                    ))}
-                </div>
-            </section>
-
-            <section className="mx-auto max-w-6xl px-6 pb-20">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                    Latest releases
-                </p>
-                <h2 className="mt-2 font-serif text-3xl">Featured pieces</h2>
-
-                {featuredProducts.length > 0 ? (
-                    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {featuredProducts.map((product) => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
-                    </div>
-                ) : (
-                    <p className="mt-6 text-sm text-[#6f6558]">
-                        Run the seeders to populate the featured products.
-                    </p>
-                )}
-            </section>
-
-            <section className="border-t border-[#e2d9cb] bg-[#fffdf8]">
-                <div className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-[0.8fr_1.2fr]">
-                    <div>
-                        <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                            The artist
+            <section className="border-b border-atelier-border">
+                <Container className="grid gap-12 py-16 lg:grid-cols-[1fr_0.95fr] lg:items-center lg:py-24">
+                    <Reveal>
+                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                            {content.hero.eyebrow}
                         </p>
-                        <h2 className="mt-2 font-serif text-3xl">
-                            A note from the atelier
-                        </h2>
+                        <h1 className="mt-6 max-w-xl text-5xl font-medium tracking-[-0.045em] text-atelier-ink sm:text-6xl lg:text-7xl">
+                            {content.hero.heading}
+                        </h1>
+                        <p className="mt-6 max-w-md text-base leading-8 text-atelier-muted">
+                            {content.hero.description}
+                        </p>
+                        <div className="mt-8 flex flex-wrap items-center gap-5">
+                            <Link
+                                href={content.hero.primaryCta.href}
+                                className="inline-flex items-center gap-2 rounded-[2px] border border-atelier-ink bg-atelier-ink px-6 py-3 text-sm text-atelier-bg transition-colors hover:bg-atelier-bg hover:text-atelier-ink"
+                            >
+                                {content.hero.primaryCta.label}
+                                <ArrowUpRight className="h-4 w-4" />
+                            </Link>
+                            <Link
+                                href={content.hero.secondaryCta.href}
+                                className="text-sm text-atelier-muted underline-offset-4 transition-colors hover:text-atelier-ink hover:underline"
+                            >
+                                {content.hero.secondaryCta.label}
+                            </Link>
+                        </div>
+                    </Reveal>
+
+                    <Reveal delay={120}>
+                        <div className="border border-atelier-border bg-atelier-surface p-4 sm:p-6">
+                            <img
+                                src={content.hero.image}
+                                alt={content.hero.imageAlt}
+                                className="h-auto w-full object-contain"
+                            />
+                        </div>
+                    </Reveal>
+                </Container>
+            </section>
+
+            <section className="border-b border-atelier-border">
+                <Container className="py-16 lg:py-24">
+                    <Reveal>
+                        <SectionHeader
+                            eyebrow={content.selectedWorks.eyebrow}
+                            title={content.selectedWorks.title}
+                            action={content.selectedWorks.action}
+                        />
+                    </Reveal>
+
+                    <div className="mt-10">
+                        <ProductGrid products={featuredProducts} />
                     </div>
-                    <p className="text-base leading-7 text-[#6f6558]">
-                        Artist biography placeholder. Add the artist's story,
-                        process, and studio notes here. Do not publish invented
-                        personal details; replace this copy with approved
-                        background information.
-                    </p>
-                </div>
+                </Container>
+            </section>
+
+            <section className="border-b border-atelier-border bg-atelier-surface">
+                <Container className="py-16 lg:py-24">
+                    <Reveal>
+                        <SectionHeader
+                            eyebrow={content.categories.eyebrow}
+                            title={content.categories.title}
+                        />
+                    </Reveal>
+
+                    {orderedCategories.length > 0 ? (
+                        <div className="mt-10 grid gap-4 md:grid-cols-3">
+                            {orderedCategories.map((category, index) => (
+                                <Reveal
+                                    key={category.id}
+                                    delay={index * 80}
+                                    className="h-full"
+                                >
+                                    <Link
+                                        href={`/collections/${category.slug}`}
+                                        className="group flex h-full flex-col justify-between border border-atelier-border bg-atelier-bg p-6 transition-colors hover:bg-atelier-surface"
+                                    >
+                                        <div>
+                                            <p className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted">
+                                                {category.products_count ?? 0}{' '}
+                                                pieces
+                                            </p>
+                                            <h3 className="mt-4 text-xl font-medium text-atelier-ink">
+                                                {category.name}
+                                            </h3>
+                                            <p className="mt-3 text-sm leading-6 text-atelier-muted">
+                                                {category.description ??
+                                                    'Editable category description.'}
+                                            </p>
+                                        </div>
+                                        <span className="mt-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors group-hover:text-atelier-ink">
+                                            Browse
+                                            <ArrowUpRight className="h-3.5 w-3.5" />
+                                        </span>
+                                    </Link>
+                                </Reveal>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="mt-10 border border-atelier-border bg-atelier-bg p-10 text-center text-sm text-atelier-muted">
+                            Collections are being prepared.
+                        </div>
+                    )}
+                </Container>
+            </section>
+
+            <section className="border-b border-atelier-border">
+                <Container className="grid gap-10 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-24">
+                    <Reveal>
+                        {content.artist.image ? (
+                            <img
+                                src={content.artist.image}
+                                alt={content.artist.imageAlt}
+                                className="h-full w-full border border-atelier-border object-cover"
+                            />
+                        ) : (
+                            <div className="flex aspect-[4/5] items-center justify-center border border-atelier-border bg-atelier-surface p-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                                {content.artist.imageAlt}
+                            </div>
+                        )}
+                    </Reveal>
+
+                    <Reveal delay={120}>
+                        <SectionHeader
+                            eyebrow={content.artist.eyebrow}
+                            title={content.artist.title}
+                        />
+                        <p className="mt-6 max-w-xl text-base leading-8 text-atelier-muted">
+                            {content.artist.body}
+                        </p>
+                        <Link
+                            href={content.artist.action.href}
+                            className="group mt-8 inline-flex items-center gap-2 text-sm text-atelier-muted transition-colors hover:text-atelier-ink"
+                        >
+                            {content.artist.action.label}
+                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                        </Link>
+                    </Reveal>
+                </Container>
             </section>
         </>
     );

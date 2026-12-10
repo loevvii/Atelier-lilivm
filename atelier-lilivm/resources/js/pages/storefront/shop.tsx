@@ -1,129 +1,159 @@
-import { Head, Link } from '@inertiajs/react';
-import { Pagination } from '@/components/storefront/pagination';
-import { ProductCard } from '@/components/storefront/product-card';
+import { Head } from '@inertiajs/react';
+import { useMemo, useState } from 'react';
+import { Container } from '@/components/storefront/container';
+import { EmptyState } from '@/components/storefront/empty-state';
+import { ProductFilters } from '@/components/storefront/product-filters';
+import { ProductGrid } from '@/components/storefront/product-grid';
+import { ProductSearch } from '@/components/storefront/product-search';
+import { ProductSort } from '@/components/storefront/product-sort';
+import {
+    filterCatalogProducts,
+    sortCategoriesByPreferredOrder,
+    toCatalogProducts,
+} from '@/lib/product-catalog';
 import type {
+    AvailabilityFilter,
+    CatalogSort,
     Category,
     Paginated,
     Product,
-    StorefrontFilters,
 } from '@/types';
 
 type Props = {
     products: Paginated<Product>;
     categories: Category[];
-    filters: StorefrontFilters;
 };
 
-const inputClass =
-    'rounded-xl border border-[#d9cfc0] bg-white px-3 py-2 text-sm text-[#2f2a24] outline-none focus:border-[#a08f79]';
+export default function Shop({ products, categories }: Props) {
+    const [search, setSearch] = useState('');
+    const [category, setCategory] = useState('all');
+    const [availability, setAvailability] =
+        useState<AvailabilityFilter>('all');
+    const [sort, setSort] = useState<CatalogSort>('featured');
 
-export default function Shop({ products, categories, filters }: Props) {
+    const catalogProducts = useMemo(
+        () => toCatalogProducts(products.data),
+        [products.data],
+    );
+    const orderedCategories = useMemo(
+        () => sortCategoriesByPreferredOrder(categories),
+        [categories],
+    );
+    const visibleProducts = useMemo(
+        () =>
+            filterCatalogProducts(catalogProducts, {
+                search,
+                category,
+                availability,
+                sort,
+            }),
+        [catalogProducts, search, category, availability, sort],
+    );
+
+    const hasActiveFilters =
+        search.trim() !== '' ||
+        category !== 'all' ||
+        availability !== 'all' ||
+        sort !== 'featured';
+
+    const clearFilters = () => {
+        setSearch('');
+        setCategory('all');
+        setAvailability('all');
+        setSort('featured');
+    };
+
     return (
         <>
-            <Head title="Shop" />
+            <Head title="Shop">
+                <meta
+                    name="description"
+                    content="Browse art prints, stickers, and enamel pins from Atelier Lilivm."
+                />
+            </Head>
 
-            <section className="mx-auto max-w-6xl px-6 py-12">
-                <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                    The shop
-                </p>
-                <h1 className="mt-2 font-serif text-4xl">
-                    Prints, stickers, and small pins
-                </h1>
-
-                <form
-                    method="get"
-                    action="/shop"
-                    className="mt-8 grid gap-3 rounded-2xl border border-[#e2d9cb] bg-[#fffdf8] p-4 md:grid-cols-6"
-                >
-                    <input
-                        type="search"
-                        name="search"
-                        placeholder="Search"
-                        defaultValue={filters.search ?? ''}
-                        className={inputClass}
-                    />
-                    <select
-                        name="category"
-                        defaultValue={filters.category ?? ''}
-                        className={inputClass}
-                    >
-                        <option value="">All collections</option>
-                        {categories.map((category) => (
-                            <option key={category.id} value={category.slug}>
-                                {category.name}
-                            </option>
-                        ))}
-                    </select>
-                    <select
-                        name="product_type"
-                        defaultValue={filters.product_type ?? ''}
-                        className={inputClass}
-                    >
-                        <option value="">All types</option>
-                        <option value="art_print">Art prints</option>
-                        <option value="sticker">Stickers</option>
-                        <option value="pin">Enamel pins</option>
-                    </select>
-                    <select
-                        name="sort"
-                        defaultValue={filters.sort ?? 'newest'}
-                        className={inputClass}
-                    >
-                        <option value="newest">Newest</option>
-                        <option value="price_asc">Price: low to high</option>
-                        <option value="price_desc">Price: high to low</option>
-                        <option value="name_asc">Name: A–Z</option>
-                        <option value="name_desc">Name: Z–A</option>
-                    </select>
-                    <input
-                        type="number"
-                        name="min_price"
-                        placeholder="Min price"
-                        defaultValue={filters.min_price ?? ''}
-                        className={inputClass}
-                    />
-                    <input
-                        type="number"
-                        name="max_price"
-                        placeholder="Max price"
-                        defaultValue={filters.max_price ?? ''}
-                        className={inputClass}
-                    />
-                    <div className="flex gap-3 md:col-span-6">
-                        <button
-                            type="submit"
-                            className="rounded-full bg-[#2f2a24] px-5 py-2.5 text-sm text-[#f6f1e8]"
-                        >
-                            Apply filters
-                        </button>
-                        <Link
-                            href="/shop"
-                            className="rounded-full border border-[#d9cfc0] px-5 py-2.5 text-sm text-[#6f6558]"
-                        >
-                            Reset
-                        </Link>
+            <section className="border-b border-atelier-border">
+                <Container className="py-12 lg:py-20">
+                    <div className="max-w-3xl">
+                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                            Shop
+                        </p>
+                        <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
+                            Prints, stickers, and pins.
+                        </h1>
+                        <p className="mt-4 max-w-xl text-sm leading-7 text-atelier-muted">
+                            Small works for everyday spaces. Filter by
+                            collection, search by name, or sort the catalog.
+                        </p>
                     </div>
-                </form>
+                </Container>
+            </section>
 
-                <div className="mt-8 flex items-center justify-between">
-                    <p className="text-sm text-[#6f6558]">
-                        {products.total} pieces
-                    </p>
-                </div>
-
-                {products.data.length > 0 ? (
-                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {products.data.map((product) => (
-                            <ProductCard key={product.id} product={product} />
-                        ))}
+            <section>
+                <Container className="py-10 lg:py-14">
+                    <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
+                        <ProductSearch value={search} onChange={setSearch} />
+                        <ProductSort value={sort} onChange={setSort} />
                     </div>
-                ) : (
-                    <p className="mt-6 rounded-2xl border border-dashed border-[#d9cfc0] p-8 text-center text-sm text-[#6f6558]">
-                        No pieces match these filters.
-                    </p>
-                )}
 
-                <Pagination paginator={products} />
+                    <div className="mt-5">
+                        <ProductFilters
+                            categories={orderedCategories}
+                            selectedCategory={category}
+                            onCategoryChange={setCategory}
+                            availability={availability}
+                            onAvailabilityChange={setAvailability}
+                        />
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-atelier-muted">
+                        <p>
+                            {visibleProducts.length} of{' '}
+                            {catalogProducts.length} works
+                        </p>
+                        {hasActiveFilters ? (
+                            <button
+                                type="button"
+                                onClick={clearFilters}
+                                className="text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-atelier-ink"
+                            >
+                                Clear filters
+                            </button>
+                        ) : null}
+                    </div>
+
+                    {visibleProducts.length > 0 ? (
+                        <ProductGrid
+                            products={visibleProducts}
+                            compact
+                            className="mt-8"
+                        />
+                    ) : (
+                        <div className="mt-8">
+                            <EmptyState
+                                title={
+                                    catalogProducts.length === 0
+                                        ? 'The shop is being prepared.'
+                                        : 'No pieces found.'
+                                }
+                                description={
+                                    catalogProducts.length === 0
+                                        ? 'New work is on its way. Check back soon.'
+                                        : 'Try a different search, collection, or availability filter.'
+                                }
+                                action={
+                                    catalogProducts.length > 0 &&
+                                    hasActiveFilters
+                                        ? {
+                                              label: 'Clear filters',
+                                              onClick: clearFilters,
+                                          }
+                                        : undefined
+                                }
+                            />
+                        </div>
+                    )}
+                </Container>
             </section>
         </>
     );

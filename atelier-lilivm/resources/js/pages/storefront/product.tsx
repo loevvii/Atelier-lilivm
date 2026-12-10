@@ -1,6 +1,17 @@
 import { Head, Link } from '@inertiajs/react';
-import { ProductCard } from '@/components/storefront/product-card';
+import { useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { Reveal } from '@/components/reveal';
+import { AddToCartButton } from '@/components/storefront/add-to-cart-button';
+import { Container } from '@/components/storefront/container';
+import { ProductGallery } from '@/components/storefront/product-gallery';
+import { ProductGrid } from '@/components/storefront/product-grid';
+import { QuantitySelector } from '@/components/storefront/quantity-selector';
+import { SectionHeader } from '@/components/storefront/section-header';
+import { VariantSelector } from '@/components/storefront/variant-selector';
+import { useTemporaryCart } from '@/hooks/use-temporary-cart';
 import { formatLabel, formatPrice } from '@/lib/format';
+import { toCatalogProduct } from '@/lib/product-catalog';
 import type { Product } from '@/types';
 
 type Props = {
@@ -9,13 +20,81 @@ type Props = {
 };
 
 export default function ProductDetails({ product, relatedProducts }: Props) {
+    const catalogProduct = useMemo(
+        () => toCatalogProduct(product),
+        [product],
+    );
+    const { addItem } = useTemporaryCart();
+    const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
+        catalogProduct.defaultVariantId,
+    );
+    const [quantity, setQuantity] = useState(1);
+
+    useEffect(() => {
+        setSelectedVariantId(catalogProduct.defaultVariantId);
+    }, [catalogProduct.defaultVariantId]);
+
+    const selectedVariant =
+        catalogProduct.variants.find(
+            (variant) => variant.id === selectedVariantId,
+        ) ?? null;
+    const effectiveStock = selectedVariant?.stock ?? catalogProduct.stock;
+    const unitPrice = selectedVariant?.price ?? catalogProduct.numericPrice;
+    const isOutOfStock = effectiveStock < 1;
+
+    useEffect(() => {
+        setQuantity((current) =>
+            Math.min(Math.max(current, 1), Math.max(effectiveStock, 1)),
+        );
+    }, [effectiveStock]);
+
+    const galleryImages = catalogProduct.image_url
+        ? [catalogProduct.image_url]
+        : [];
+    const relatedCatalogProducts = relatedProducts.filter(
+        (related) => related.id !== product.id,
+    );
+
+    const handleAddToCart = () => {
+        if (isOutOfStock) {
+            return;
+        }
+
+        addItem({
+            key: `${catalogProduct.id}:${selectedVariant?.id ?? 'default'}`,
+            productId: catalogProduct.id,
+            productSlug: catalogProduct.slug,
+            productName: catalogProduct.name,
+            variantId: selectedVariant?.id ?? null,
+            variantLabel: selectedVariant?.label ?? null,
+            unitPrice,
+            quantity,
+            availableStock: effectiveStock,
+            imageUrl: catalogProduct.image_url,
+        });
+
+        toast.success(
+            `${catalogProduct.name}${
+                selectedVariant ? ` — ${selectedVariant.label}` : ''
+            } added to cart.`,
+        );
+    };
+
     return (
         <>
-            <Head title={`${product.name} — Atelier Lilivm`} />
+            <Head title={product.name}>
+                <meta
+                    name="description"
+                    content={
+                        product.description ??
+                        `View ${product.name} at Atelier Lilivm.`
+                    }
+                />
+            </Head>
 
-            <section className="mx-auto max-w-6xl px-6 py-12">
-                <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#a08f79]">
-                    <Link href="/shop" className="hover:text-[#2f2a24]">
+            <Container className="py-8 lg:py-12">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-atelier-muted">
+                    <Link href="/shop" className="hover:text-atelier-ink">
                         Shop
                     </Link>
                     {product.category ? (
@@ -23,105 +102,105 @@ export default function ProductDetails({ product, relatedProducts }: Props) {
                             <span>/</span>
                             <Link
                                 href={`/collections/${product.category.slug}`}
-                                className="hover:text-[#2f2a24]"
+                                className="hover:text-atelier-ink"
                             >
                                 {product.category.name}
                             </Link>
                         </>
                     ) : null}
+                    <span>/</span>
+                    <span className="text-atelier-ink">{product.name}</span>
                 </div>
 
-                <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-[#e2d9cb] bg-[#efe6d8]">
-                        {product.image_url ? (
-                            <img
-                                src={product.image_url}
-                                alt={product.name}
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            <div className="flex h-full flex-col items-center justify-center gap-3 p-10 text-center">
-                                <div className="h-16 w-16 rounded-full border border-dashed border-[#b9a98f]" />
-                                <p className="text-xs uppercase tracking-[0.26em] text-[#a08f79]">
-                                    Artwork placeholder
-                                </p>
-                                <p className="max-w-xs text-sm text-[#6f6558]">
-                                    Replace this block with the product image
-                                    from the admin upload.
-                                </p>
-                            </div>
-                        )}
-                    </div>
+                <div className="mt-8 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+                    <Reveal>
+                        <ProductGallery
+                            images={galleryImages}
+                            alt={product.name}
+                        />
+                    </Reveal>
 
-                    <div className="lg:pt-6">
-                        <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
+                    <Reveal delay={100} className="lg:pt-6">
+                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
                             {product.category?.name ??
                                 formatLabel(product.product_type)}
                         </p>
-                        <h1 className="mt-3 font-serif text-4xl leading-tight">
+                        <h1 className="mt-3 text-4xl font-medium tracking-[-0.03em] text-atelier-ink sm:text-5xl">
                             {product.name}
                         </h1>
-                        <p className="mt-4 text-2xl text-[#2f2a24]">
-                            {formatPrice(product.price)}
+                        <p className="mt-4 text-2xl text-atelier-ink">
+                            {formatPrice(unitPrice)}
                         </p>
 
-                        <div className="mt-4 flex items-center gap-3 text-sm">
+                        <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
                             <span
                                 className={
-                                    product.stock > 0
-                                        ? 'rounded-full bg-[#e5ead9] px-3 py-1 text-[#52633a]'
-                                        : 'rounded-full bg-[#f1dcd5] px-3 py-1 text-[#8a4b3a]'
+                                    isOutOfStock
+                                        ? 'rounded-[2px] border border-atelier-border px-3 py-1 text-atelier-muted'
+                                        : 'rounded-[2px] border border-atelier-ink px-3 py-1 text-atelier-ink'
                                 }
                             >
-                                {product.stock > 0
-                                    ? `${product.stock} in stock`
-                                    : 'Out of stock'}
+                                {isOutOfStock
+                                    ? 'Out of stock'
+                                    : `${effectiveStock} available`}
                             </span>
-                            <span className="text-[#8a7f70]">
+                            <span className="text-atelier-muted">
                                 {formatLabel(product.product_type)}
                             </span>
                         </div>
 
-                        <p className="mt-6 text-sm leading-7 text-[#6f6558]">
+                        <p className="mt-6 text-sm leading-7 text-atelier-muted">
                             {product.description ??
-                                'Editable product description. Add materials, dimensions, and care details here.'}
+                                'Product description coming soon.'}
                         </p>
 
-                        <div className="mt-8 rounded-2xl border border-[#e2d9cb] bg-[#fffdf8] p-5">
-                            <button
-                                type="button"
-                                disabled
-                                className="w-full cursor-not-allowed rounded-full bg-[#2f2a24] px-6 py-3 text-sm text-[#f6f1e8] opacity-70"
-                            >
-                                Add to cart — API placeholder
-                            </button>
-                            <p className="mt-3 text-xs leading-5 text-[#8a7f70]">
-                                Connect this button to{' '}
-                                <code className="rounded bg-[#efe6d8] px-1.5 py-0.5">
-                                    POST /api/cart/items
-                                </code>{' '}
-                                with a Sanctum bearer token. The storefront API
-                                validates stock and calculates prices on the
-                                backend.
+                        <div className="mt-8 space-y-6 border-t border-atelier-border pt-6">
+                            <VariantSelector
+                                variants={catalogProduct.variants}
+                                selectedId={selectedVariantId}
+                                onSelect={setSelectedVariantId}
+                            />
+
+                            <QuantitySelector
+                                value={quantity}
+                                max={effectiveStock}
+                                onChange={setQuantity}
+                                disabled={isOutOfStock}
+                            />
+
+                            <AddToCartButton
+                                disabled={isOutOfStock}
+                                onAdd={handleAddToCart}
+                                label={
+                                    isOutOfStock ? 'Out of stock' : 'Add to cart'
+                                }
+                            />
+
+                            <p className="text-xs leading-5 text-atelier-muted">
+                                This is a temporary cart stored on this device.
+                                The Laravel cart API will replace it in a later
+                                phase.
                             </p>
                         </div>
-                    </div>
+                    </Reveal>
                 </div>
-            </section>
+            </Container>
 
-            {relatedProducts.length > 0 ? (
-                <section className="mx-auto max-w-6xl px-6 pb-16">
-                    <p className="text-xs uppercase tracking-[0.3em] text-[#a08f79]">
-                        More from this collection
-                    </p>
-                    <h2 className="mt-2 font-serif text-3xl">
-                        You may also like
-                    </h2>
-                    <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {relatedProducts.map((related) => (
-                            <ProductCard key={related.id} product={related} />
-                        ))}
-                    </div>
+            {relatedCatalogProducts.length > 0 ? (
+                <section className="border-t border-atelier-border">
+                    <Container className="py-12 lg:py-16">
+                        <Reveal>
+                            <SectionHeader
+                                eyebrow="More from this collection"
+                                title="You may also like"
+                            />
+                        </Reveal>
+                        <ProductGrid
+                            products={relatedCatalogProducts}
+                            compact
+                            className="mt-8 lg:grid-cols-4"
+                        />
+                    </Container>
                 </section>
             ) : null}
         </>
