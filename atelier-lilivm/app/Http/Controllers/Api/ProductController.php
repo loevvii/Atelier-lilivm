@@ -7,6 +7,7 @@ use App\Http\Requests\Api\ProductIndexRequest;
 use App\Http\Resources\Api\ProductResource;
 use App\Models\Product;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ProductController extends Controller
@@ -16,7 +17,15 @@ class ProductController extends Controller
      */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
     {
-        $query = Product::query()->with('category')->active();
+        $query = Product::query()
+            ->with([
+                'category',
+                'variants' => fn (HasMany $query) => $query
+                    ->where('is_active', true)
+                    ->orderBy('sort_order')
+                    ->orderBy('id'),
+            ])
+            ->active();
 
         $search = (string) $request->validated('search', '');
         $category = (string) $request->validated('category', '');
@@ -46,7 +55,20 @@ class ProductController extends Controller
             $query->where('price', '<=', $maxPrice);
         }
 
+        if ($request->has('featured')) {
+            $query->where('is_featured', $request->boolean('featured'));
+        }
+
+        if ($request->has('in_stock')) {
+            $request->boolean('in_stock')
+                ? $query->inStock()
+                : $query->outOfStock();
+        }
+
         switch ($sort) {
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest()->orderByDesc('id');
+                break;
             case 'price_asc':
                 $query->orderBy('price');
                 break;
@@ -76,6 +98,12 @@ class ProductController extends Controller
     {
         abort_unless($product->is_active, 404);
 
-        return new ProductResource($product->load('category'));
+        return new ProductResource($product->load([
+            'category',
+            'variants' => fn (HasMany $query) => $query
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+        ]));
     }
 }

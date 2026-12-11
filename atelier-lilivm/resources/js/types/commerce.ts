@@ -32,6 +32,7 @@ export type MockOrderStatus =
 export type MockOrder = {
     id: string;
     orderNumber: string;
+    customerId: string | null;
     customer: CheckoutCustomer;
     items: CartItem[];
     subtotal: number;

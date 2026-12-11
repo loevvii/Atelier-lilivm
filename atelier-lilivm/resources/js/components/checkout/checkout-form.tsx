@@ -9,27 +9,37 @@ import { placeMockOrder } from '@/lib/mock-orders';
 import type {
     CartItem,
     CheckoutCustomer,
+    Customer,
     MockOrder,
 } from '@/types';
 
 type CheckoutFormProps = {
     items: CartItem[];
     onPlaced: (order: MockOrder) => void;
+    customer: Customer | null;
 };
 
-const initialValues: CheckoutCustomer = {
-    fullName: '',
-    email: '',
-    contactNumber: '',
-    shippingAddress: '',
-    city: '',
-    province: '',
-    postalCode: '',
-    deliveryInstructions: '',
-};
+function createInitialValues(customer: Customer | null): CheckoutCustomer {
+    return {
+        fullName: customer?.name ?? '',
+        email: customer?.email ?? '',
+        contactNumber: customer?.contactNumber ?? '',
+        shippingAddress: '',
+        city: '',
+        province: '',
+        postalCode: '',
+        deliveryInstructions: '',
+    };
+}
 
-export function CheckoutForm({ items, onPlaced }: CheckoutFormProps) {
-    const [values, setValues] = useState<CheckoutCustomer>(initialValues);
+export function CheckoutForm({
+    items,
+    onPlaced,
+    customer,
+}: CheckoutFormProps) {
+    const [values, setValues] = useState<CheckoutCustomer>(() =>
+        createInitialValues(customer),
+    );
     const [errors, setErrors] = useState<CheckoutErrors>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,7 +97,11 @@ export function CheckoutForm({ items, onPlaced }: CheckoutFormProps) {
         setIsSubmitting(true);
 
         window.setTimeout(() => {
-            const result = placeMockOrder(items, values);
+            const result = placeMockOrder(
+                items,
+                values,
+                customer?.id ?? null,
+            );
 
             if ('error' in result) {
                 setSubmitError(result.error);

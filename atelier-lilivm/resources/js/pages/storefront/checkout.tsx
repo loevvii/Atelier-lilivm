@@ -4,11 +4,13 @@ import { CheckoutOrderSummary } from '@/components/checkout/order-summary';
 import { Container } from '@/components/storefront/container';
 import { EmptyState } from '@/components/storefront/empty-state';
 import { useTemporaryCart } from '@/hooks/use-temporary-cart';
+import { useMockAuth } from '@/hooks/use-mock-auth';
 import { hasUnavailableCartItems } from '@/lib/cart';
 import type { MockOrder } from '@/types';
 
 export default function Checkout() {
     const { items, hasLoaded, clearCart } = useTemporaryCart();
+    const { customer, isLoading: isAuthLoading } = useMockAuth();
     const hasUnavailableItems = hasUnavailableCartItems(items);
 
     const handlePlaced = (order: MockOrder) => {
@@ -47,7 +49,7 @@ export default function Checkout() {
 
             <section>
                 <Container className="py-10 lg:py-14">
-                    {!hasLoaded ? (
+                    {!hasLoaded || isAuthLoading ? (
                         <div className="border border-atelier-border bg-atelier-surface px-6 py-16 text-center text-sm text-atelier-muted">
                             Loading checkout…
                         </div>
@@ -79,6 +81,7 @@ export default function Checkout() {
                                     <CheckoutForm
                                         items={items}
                                         onPlaced={handlePlaced}
+                                        customer={customer}
                                     />
                                 )}
                             </div>

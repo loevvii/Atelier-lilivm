@@ -31,7 +31,18 @@ class ProductFactory extends Factory
             'stock' => fake()->numberBetween(0, 100),
             'image' => null,
             'is_active' => true,
+            'is_featured' => false,
         ];
+    }
+
+    /**
+     * Indicate that the product is featured.
+     */
+    public function featured(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_featured' => true,
+        ]);
     }
 
     /**

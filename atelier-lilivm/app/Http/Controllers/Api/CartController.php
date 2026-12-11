@@ -9,6 +9,7 @@ use App\Http\Resources\Api\CartResource;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,14 +22,13 @@ class CartController extends Controller
      */
     public function show(Request $request): JsonResponse
     {
-        $cart = $this->cartFor($this->authenticatedUser($request))
-            ->load('items.product');
+        $cart = $this->cartFor($this->authenticatedUser($request));
 
         return $this->cartResponse($cart);
     }
 
     /**
-     * Add a product to the cart.
+     * Add a product or selected variant to the cart.
      */
     public function store(StoreCartItemRequest $request): JsonResponse
     {
@@ -41,22 +41,55 @@ class CartController extends Controller
             ]);
         }
 
-        $cart = $this->cartFor($this->authenticatedUser($request));
-        $item = $cart->items()->where('product_id', $product->id)->first();
-        $quantity = ($item->quantity ?? 0) + (int) $request->validated('quantity');
+        $variantId = $request->validated('product_variant_id');
+        $variant = null;
 
-        $this->ensureStock($product, $quantity);
+        if ($variantId !== null) {
+            $variant = $product->variants()
+                ->whereKey((int) $variantId)
+                ->where('is_active', true)
+                ->first();
+
+            if (! $variant instanceof ProductVariant) {
+                throw ValidationException::withMessages([
+                    'product_variant_id' => 'The selected option is not available.',
+                ]);
+            }
+        } elseif ($product->variants()->where('is_active', true)->exists()) {
+            throw ValidationException::withMessages([
+                'product_variant_id' => 'Please select an option for this product.',
+            ]);
+        }
+
+        $cart = $this->cartFor($this->authenticatedUser($request));
+        $itemQuery = $cart->items()->where('product_id', $product->id);
+
+        if ($variant instanceof ProductVariant) {
+            $itemQuery->where('product_variant_id', $variant->id);
+        } else {
+            $itemQuery->whereNull('product_variant_id');
+        }
+
+        $item = $itemQuery->first();
+        $currentQuantity = $item instanceof CartItem ? $item->quantity : 0;
+        $quantity = $currentQuantity + (int) $request->validated('quantity');
+        $availableStock = $variant instanceof ProductVariant
+            ? $variant->stock
+            : $product->stock;
+
+        $this->ensureStock($availableStock, $quantity);
 
         if ($item instanceof CartItem) {
             $item->update(['quantity' => $quantity]);
         } else {
             $cart->items()->create([
                 'product_id' => $product->id,
+                'product_variant_id' => $variant?->id,
                 'quantity' => $quantity,
             ]);
         }
 
-        return $this->cartResponse($cart->load('items.product'));
+        return $this->cartResponse($cart);
     }
 
     /**
@@ -65,19 +98,36 @@ class CartController extends Controller
     public function update(UpdateCartItemRequest $request, CartItem $cartItem): JsonResponse
     {
         $cart = $this->cartFor($this->authenticatedUser($request));
-        $item = $cart->items()->with('product')->findOrFail($cartItem->id);
+        $item = $cart->items()
+            ->with(['product', 'variant'])
+            ->findOrFail($cartItem->id);
 
-        if (! $item->product->is_active) {
+        $product = $item->product;
+
+        if (! $product->is_active) {
             throw ValidationException::withMessages([
                 'quantity' => 'This product is not available.',
             ]);
         }
 
+        /** @var ProductVariant|null $variant */
+        $variant = $item->getRelation('variant');
+
+        if ($item->product_variant_id !== null && (! $variant instanceof ProductVariant || ! $variant->is_active)) {
+            throw ValidationException::withMessages([
+                'quantity' => 'The selected option is not available.',
+            ]);
+        }
+
+        $availableStock = $variant instanceof ProductVariant
+            ? $variant->stock
+            : $product->stock;
         $quantity = (int) $request->validated('quantity');
-        $this->ensureStock($item->product, $quantity);
+
+        $this->ensureStock($availableStock, $quantity);
         $item->update(['quantity' => $quantity]);
 
-        return $this->cartResponse($cart->load('items.product'));
+        return $this->cartResponse($cart);
     }
 
     /**
@@ -88,7 +138,7 @@ class CartController extends Controller
         $cart = $this->cartFor($this->authenticatedUser($request));
         $cart->items()->findOrFail($cartItem->id)->delete();
 
-        return $this->cartResponse($cart->load('items.product'));
+        return $this->cartResponse($cart);
     }
 
     /**
@@ -102,11 +152,11 @@ class CartController extends Controller
     /**
      * Ensure the requested quantity is available.
      */
-    private function ensureStock(Product $product, int $quantity): void
+    private function ensureStock(int $availableStock, int $quantity): void
     {
-        if ($quantity > $product->stock) {
+        if ($quantity > $availableStock) {
             throw ValidationException::withMessages([
-                'quantity' => "Only {$product->stock} item(s) are available.",
+                'quantity' => "Only {$availableStock} item(s) are available.",
             ]);
         }
     }
@@ -116,6 +166,8 @@ class CartController extends Controller
      */
     private function cartResponse(Cart $cart): JsonResponse
     {
+        $cart->loadMissing(['items.product', 'items.variant']);
+
         return (new CartResource($cart))->response()->setStatusCode(200);
     }
 }

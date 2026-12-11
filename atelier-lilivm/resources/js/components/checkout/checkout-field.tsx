@@ -13,6 +13,7 @@ type CheckoutFieldProps = {
     multiline?: boolean;
     rows?: number;
     maxLength?: number;
+    hint?: string;
     className?: string;
 };
 
@@ -29,6 +30,7 @@ export function CheckoutField({
     multiline = false,
     rows = 3,
     maxLength,
+    hint,
     className,
 }: CheckoutFieldProps) {
     const describedBy = error ? `${id}-error` : undefined;
@@ -88,6 +90,10 @@ export function CheckoutField({
                     className="mt-1.5 text-xs leading-5 text-[#8a4b3a]"
                 >
                     {error}
+                </p>
+            ) : hint ? (
+                <p className="mt-1.5 text-xs leading-5 text-atelier-muted">
+                    {hint}
                 </p>
             ) : null}
         </div>

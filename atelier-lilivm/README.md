@@ -606,12 +606,256 @@ tests/Feature/Web/                    Placeholder page smoke tests
 
 ---
 
-## Known limitations and next steps
+## Phase 5 — API-backed standalone SPA
 
-- Add product variants if size/finish-specific inventory becomes a hard requirement.
-- Connect the separate React frontend to the API with a token storage strategy.
-- Replace the simulated checkout with an approved payment flow.
-- Add a production administrator creation process instead of relying on the development seeder.
-- Add email notifications for order updates only when the product scope calls for them.
-- Add object storage and multi-image galleries if the artwork catalog grows.
-- Replace all placeholder storefront and policy copy with approved artist information.
+Phase 5 adds a separately deployable customer storefront in `resources/js/spa` and real backend variants. The Laravel API and PostgreSQL database are the source of truth for products, variants, carts, orders, and customers.
+
+### Architecture
+
+- **Backend:** Laravel API + PostgreSQL, with Sanctum bearer-token authentication.
+- **Customer frontend:** standalone React 19 + TypeScript + Vite app under `resources/js/spa`.
+- **Admin/local app:** the existing Inertia app remains for the Laravel admin pages and local development preview.
+- **Customer deployment:** `npm run build:spa` emits `dist-spa`, which can be published to GitHub Pages or another static host.
+- **Routing:** the standalone SPA uses hash routes (`#/shop`, `#/account/orders`) so GitHub Pages does not require a server-side 404 rewrite.
+
+The Inertia storefront cannot itself be deployed to GitHub Pages because it depends on Laravel web routes, session/CSRF handling, and Inertia responses. The standalone SPA is therefore the Phase 5 customer frontend. The Inertia storefront remains useful as a local preview and for the existing admin experience.
+
+### Backend setup
+
+```bash
+composer install
+php artisan migrate --force
+php artisan db:seed --force
+php artisan serve --port=8000
+```
+
+The seeders are idempotent. They provision the three collections, 14 placeholder products, 29 real product variants, six featured products, and the development administrator.
+
+Required backend environment variables:
+
+```dotenv
+APP_NAME="Atelier Lilivm"
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+FRONTEND_URL=http://localhost:5175
+DB_CONNECTION=pgsql
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=atelier-lilivm
+DB_USERNAME=postgres
+DB_PASSWORD=
+```
+
+For deployment, set `APP_ENV=production`, `APP_DEBUG=false`, a real `APP_URL`, HTTPS database/API settings, and `FRONTEND_URL` to the deployed frontend origin (for example `https://username.github.io`).
+
+CORS allows local origins `http://localhost:5173`, `http://localhost:5175`, and `http://127.0.0.1:5175`, plus `FRONTEND_URL`. Authenticated API access uses bearer tokens rather than cross-site cookies, so `supports_credentials` remains `false`.
+
+### Sanctum authentication
+
+The SPA uses Sanctum personal access tokens:
+
+- `POST /api/register`
+- `POST /api/login`
+- `POST /api/logout`
+- `GET /api/user`
+- `PATCH /api/user`
+
+Tokens are kept in `sessionStorage` under `atelier-lilivm:api-token`. This survives a page refresh but clears when the browser tab closes. It is intentionally not `localStorage`; for production, consider the XSS trade-offs and a hardened token/session strategy.
+
+Example login:
+
+```http
+POST /api/login
+Content-Type: application/json
+
+{
+  "email": "customer@example.com",
+  "password": "password123",
+  "device_name": "atelier-spa"
+}
+```
+
+Successful response:
+
+```json
+{
+  "user": {
+    "id": 1,
+    "name": "Test Customer",
+    "email": "customer@example.com",
+    "contact_number": null,
+    "role": "customer"
+  },
+  "token": "1|...",
+  "token_type": "Bearer"
+}
+```
+
+Authenticated requests use:
+
+```http
+Authorization: Bearer 1|...
+Accept: application/json
+```
+
+### API endpoints
+
+Public catalog:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/products` | Paginated active catalog; supports search, category, product type, price, featured, availability, sorting |
+| GET | `/api/products/{slug}` | Product details, category, and active variants |
+| GET | `/api/categories` | Collections with active product counts |
+| GET | `/api/categories/{slug}` | Collection details and products |
+
+Customer endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/cart` | Authenticated cart |
+| POST | `/api/cart/items` | Add a product/variant |
+| PATCH | `/api/cart/items/{item}` | Change quantity |
+| DELETE | `/api/cart/items/{item}` | Remove an item |
+| POST | `/api/checkout` | Create an order transactionally |
+| GET | `/api/orders` | Authenticated customer order history |
+| GET | `/api/orders/{orderNumber}` | Customer-owned order details |
+
+Admin API (Sanctum + admin middleware):
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/admin/dashboard` | Store summary |
+| GET/POST | `/api/admin/products` | List/create products, including nested variants |
+| GET/PUT/PATCH/DELETE | `/api/admin/products/{slug}` | Product CRUD |
+| GET/POST | `/api/admin/categories` | List/create collections |
+| GET/PUT/PATCH/DELETE | `/api/admin/categories/{slug}` | Collection CRUD |
+| GET | `/api/admin/orders` | All orders |
+| GET/PATCH | `/api/admin/orders/{orderNumber}` | Order details/status |
+
+Product listing query examples:
+
+```http
+GET /api/products?search=moon&category=art-prints&in_stock=1&sort=price_asc&page=1&per_page=12
+GET /api/products?featured=1&sort=featured
+```
+
+Add to cart with a selected variant:
+
+```json
+{
+  "product_id": 1,
+  "product_variant_id": 4,
+  "quantity": 2
+}
+```
+
+Checkout:
+
+```json
+{
+  "shipping_name": "Test Customer",
+  "shipping_phone": "0917 555 0100",
+  "shipping_address": "123 Gallery Street",
+  "shipping_city": "Manila",
+  "shipping_province": "Metro Manila",
+  "shipping_postal_code": "1000",
+  "delivery_instructions": "Leave with the front desk."
+}
+```
+
+The backend recalculates all prices from the database, locks product/variant rows, snapshots product and variant names, deducts selected variant stock, and clears the cart inside one transaction. Shipping remains a placeholder; no shipping cost is invented.
+
+### Product variants
+
+`product_variants` stores:
+
+- `product_id`
+- `name` (for example `A5`, `A4`, `A3`, `Matte`, `Holographic`, `Individual`, `Pair`)
+- optional `sku`
+- `price`
+- `stock`
+- `is_active`
+- `sort_order`
+
+Cart items reference `product_variant_id`; order items preserve both `product_variant_id` and a `variant_name` snapshot. Existing order history remains readable if a product or variant is later removed. Sticker sheets intentionally have no variants.
+
+### Frontend setup and deployment
+
+```bash
+npm install
+VITE_API_URL=http://localhost:8000/api npm run dev:spa
+```
+
+The SPA dev server runs at `http://localhost:5175` by default.
+
+Production build:
+
+```bash
+VITE_API_URL=https://api.example.com/api npm run build:spa
+```
+
+Publish the generated `dist-spa/` folder to GitHub Pages (or any static host). The Vite SPA config uses:
+
+- `base: './'` for project-page compatibility.
+- `envDir` at the Laravel project root so `VITE_API_URL` is read from the build environment.
+- Hash routing, so no GitHub Pages rewrite is required.
+- `resources/js/spa/vite.config.ts` for the standalone build.
+
+Set the backend `FRONTEND_URL` to the deployed origin and add any additional GitHub Pages origin to `config/cors.php` if needed.
+
+The SPA entry points are:
+
+- `/` home
+- `#/shop`
+- `#/shop/{slug}`
+- `#/collections/{slug}`
+- `#/cart`
+- `#/checkout`
+- `#/order-confirmation?order={orderNumber}`
+- `#/account/login`
+- `#/account/register`
+- `#/account`
+- `#/account/orders`
+- `#/account/orders/{orderNumber}`
+- `#/account/details`
+
+### Tests
+
+Backend:
+
+```bash
+DB_CONNECTION=pgsql DB_HOST=127.0.0.1 DB_PORT=5432 \
+DB_DATABASE=atelier_lilivm_testing DB_USERNAME=postgres \
+DB_PASSWORD=admin1 php artisan test --compact
+```
+
+Frontend type checks and builds:
+
+```bash
+npm run types:check
+npm run build:spa
+```
+
+The backend suite covers authentication, authorization, product filters, real variants, admin variant CRUD, cart ownership/stock, checkout snapshots and rollback, order ownership, profile updates, and seeders.
+
+### Current limitations
+
+- The Inertia storefront still contains the Phase 3/4 mock auth/cart/order previews for local development. The deployed customer frontend is the API-backed SPA.
+- Variant management is available through the admin API; the existing Inertia admin product form does not yet expose variant fields.
+- Checkout and payment are simulated. No Stripe, PayPal, GCash, shipping provider, or email notification integration is present.
+- Shipping is displayed as arranged separately; no shipping rate is calculated.
+- Customer tokens use `sessionStorage`; there is no refresh-token flow, email verification, or password reset in the SPA.
+- Product images are optional; seeded products intentionally use placeholders until artwork is uploaded through the admin flow.
+- The SPA uses hash routes to remain compatible with GitHub Pages.
+- The Inertia admin continues to use Laravel session authentication, separate from the customer Sanctum tokens.
+
+### Suggested next steps
+
+- Add variant fields to the Inertia admin product form.
+- Add a production administrator provisioning flow rather than a seeded password.
+- Replace the simulated payment and shipping placeholders with approved business integrations.
+- Add password reset and email verification flows if the customer account scope expands.
+- Add object storage and multiple product gallery images if the catalog grows.
+- Replace all placeholder storefront, contact, FAQ, and policy copy with approved artist information.

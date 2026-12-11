@@ -36,6 +36,18 @@ class UpdateProductRequest extends FormRequest
             'stock' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'],
             'image' => ['sometimes', 'nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'is_active' => ['sometimes', 'boolean'],
+            'is_featured' => ['sometimes', 'boolean'],
+            'variants' => ['sometimes', 'array'],
+            'variants.*.id' => [
+                'sometimes',
+                'integer',
+                Rule::exists('product_variants', 'id')->where('product_id', $productId),
+            ],
+            'variants.*.name' => ['required', 'string', 'max:255', 'distinct'],
+            'variants.*.price' => ['required', 'numeric', 'min:0', 'max:99999999.99'],
+            'variants.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.is_active' => ['sometimes', 'boolean'],
+            'variants.*.sort_order' => ['sometimes', 'integer', 'min:0', 'max:1000000'],
         ];
     }
 }

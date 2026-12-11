@@ -32,7 +32,16 @@ class CategoryController extends Controller
     public function show(Category $category): CategoryResource
     {
         $category->load([
-            'products' => fn (HasMany $query) => $query->where('is_active', true)->latest(),
+            'products' => fn (HasMany $query) => $query
+                ->where('is_active', true)
+                ->with([
+                    'category',
+                    'variants' => fn (HasMany $query) => $query
+                        ->where('is_active', true)
+                        ->orderBy('sort_order')
+                        ->orderBy('id'),
+                ])
+                ->latest(),
         ]);
 
         return new CategoryResource($category);

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\Sanctum;
 
 test('a customer can register and receives a token', function () {
     $response = $this->postJson('/api/register', [
@@ -75,4 +76,34 @@ test('protected endpoints require authentication', function () {
     $this->getJson('/api/user')->assertUnauthorized();
     $this->getJson('/api/cart')->assertUnauthorized();
     $this->postJson('/api/checkout', ['shipping_address' => '123 Test St'])->assertUnauthorized();
+});
+
+test('a customer can update their profile', function () {
+    $user = User::factory()->create();
+
+    Sanctum::actingAs($user);
+
+    $this->patchJson('/api/user', [
+        'name' => 'Updated Name',
+        'contact_number' => '0917 555 0100',
+    ])->assertOk()
+        ->assertJsonPath('data.name', 'Updated Name')
+        ->assertJsonPath('data.contact_number', '0917 555 0100');
+
+    expect($user->fresh()->name)->toBe('Updated Name')
+        ->and($user->fresh()->contact_number)->toBe('0917 555 0100');
+});
+
+test('profile updates reject duplicate email addresses', function () {
+    $user = User::factory()->create(['email' => 'one@example.com']);
+    $other = User::factory()->create(['email' => 'two@example.com']);
+
+    Sanctum::actingAs($user);
+
+    $this->patchJson('/api/user', [
+        'email' => $other->email,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('email');
+
+    expect($user->fresh()->email)->toBe('one@example.com');
 });

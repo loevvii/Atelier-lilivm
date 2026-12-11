@@ -45,20 +45,30 @@ class OrderController extends Controller
     /**
      * Show an order.
      */
-    public function show(Order $order): OrderResource
+    public function show(string $orderNumber): OrderResource
     {
-        return new OrderResource($order->load(['user', 'items']));
+        $order = Order::query()
+            ->with(['user', 'items'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
+        return new OrderResource($order);
     }
 
     /**
      * Update an order's status.
      */
-    public function update(UpdateOrderRequest $request, Order $order): OrderResource
+    public function update(UpdateOrderRequest $request, string $orderNumber): OrderResource
     {
+        $order = Order::query()
+            ->with(['user', 'items'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
         $order->update([
             'status' => $request->validated('status'),
         ]);
 
-        return new OrderResource($order->load(['user', 'items']));
+        return new OrderResource($order);
     }
 }

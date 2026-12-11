@@ -4,6 +4,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 test('public storefront pages render', function () {
     $category = Category::factory()->create();
@@ -19,6 +20,18 @@ test('public storefront pages render', function () {
     $this->get('/cart')->assertOk();
     $this->get('/checkout')->assertOk();
     $this->get('/order-confirmation')->assertOk();
+    $this->get('/account/login')->assertOk();
+    $this->get('/account/register')->assertOk();
+    $this->get('/account')->assertOk();
+    $this->get('/account/orders')->assertOk();
+    $this->get('/account/details')->assertOk();
+});
+
+test('account order details receive the order number', function () {
+    $this->get('/account/orders/ATL-TEST')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('storefront/account/orders/show')
+            ->where('orderNumber', 'ATL-TEST'));
 });
 
 test('authenticated storefront pages render', function () {

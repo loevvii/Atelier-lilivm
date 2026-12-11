@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/react';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { MockAuthProvider } from '@/hooks/use-mock-auth';
 import { TemporaryCartProvider } from '@/hooks/use-temporary-cart';
 import AppLayout from '@/layouts/app-layout';
 import AdminLayout from '@/layouts/admin-layout';
@@ -32,12 +33,14 @@ void createInertiaApp({
     strictMode: true,
     withApp(app) {
         return (
-            <TemporaryCartProvider>
-                <TooltipProvider delayDuration={0}>
-                    {app}
-                    <Toaster />
-                </TooltipProvider>
-            </TemporaryCartProvider>
+            <MockAuthProvider>
+                <TemporaryCartProvider>
+                    <TooltipProvider delayDuration={0}>
+                        {app}
+                        <Toaster />
+                    </TooltipProvider>
+                </TemporaryCartProvider>
+            </MockAuthProvider>
         );
     },
     progress: {

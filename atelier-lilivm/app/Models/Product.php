@@ -28,14 +28,16 @@ use Illuminate\Support\Str;
  * @property int $stock
  * @property string|null $image
  * @property bool $is_active
+ * @property bool $is_featured
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Category $category
+ * @property-read Collection<int, ProductVariant> $variants
  * @property-read string|null $image_url
  * @property-read Collection<int, CartItem> $cartItems
  * @property-read Collection<int, OrderItem> $orderItems
  */
-#[Fillable(['category_id', 'name', 'slug', 'description', 'product_type', 'price', 'stock', 'image', 'is_active'])]
+#[Fillable(['category_id', 'name', 'slug', 'description', 'product_type', 'price', 'stock', 'image', 'is_active', 'is_featured'])]
 #[Appends(['image_url'])]
 class Product extends Model
 {
@@ -92,6 +94,7 @@ class Product extends Model
             'price' => 'decimal:2',
             'stock' => 'integer',
             'is_active' => 'boolean',
+            'is_featured' => 'boolean',
         ];
     }
 
@@ -104,7 +107,7 @@ class Product extends Model
     {
         return Attribute::get(
             fn (): ?string => $this->image
-                ? Storage::disk('public')->url($this->image)
+                ? url(Storage::disk('public')->url($this->image))
                 : null,
         );
     }
@@ -117,6 +120,16 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the variants for the product.
+     *
+     * @return HasMany<ProductVariant, $this>
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
     }
 
     /**
@@ -152,6 +165,18 @@ class Product extends Model
     }
 
     /**
+     * Limit the query to featured products.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    #[Scope]
+    protected function featured(Builder $query): Builder
+    {
+        return $query->where('is_featured', true);
+    }
+
+    /**
      * Limit the query to products with available stock.
      *
      * @param  Builder<Product>  $query
@@ -160,7 +185,32 @@ class Product extends Model
     #[Scope]
     protected function inStock(Builder $query): Builder
     {
-        return $query->where('stock', '>', 0);
+        return $query->where(function (Builder $query): void {
+            $query->where(function (Builder $query): void {
+                $query->whereDoesntHave('variants', fn (Builder $query): Builder => $query->where('is_active', true))
+                    ->where('stock', '>', 0);
+            })->orWhereHas('variants', fn (Builder $query): Builder => $query->where('is_active', true)->where('stock', '>', 0));
+        });
+    }
+
+    /**
+     * Limit the query to products with no available stock.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    #[Scope]
+    protected function outOfStock(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->where(function (Builder $query): void {
+                $query->whereDoesntHave('variants', fn (Builder $query): Builder => $query->where('is_active', true))
+                    ->where('stock', '<=', 0);
+            })->orWhere(function (Builder $query): void {
+                $query->whereHas('variants', fn (Builder $query): Builder => $query->where('is_active', true))
+                    ->whereDoesntHave('variants', fn (Builder $query): Builder => $query->where('is_active', true)->where('stock', '>', 0));
+            });
+        });
     }
 
     /**
@@ -168,6 +218,12 @@ class Product extends Model
      */
     public function isInStock(): bool
     {
+        if ($this->relationLoaded('variants')) {
+            return $this->variants->contains(
+                fn (ProductVariant $variant): bool => $variant->is_active && $variant->stock > 0,
+            );
+        }
+
         return $this->stock > 0;
     }
 }

@@ -9,7 +9,9 @@ use App\Http\Requests\Api\Admin\UpdateProductRequest;
 use App\Http\Requests\Api\ProductIndexRequest;
 use App\Http\Resources\Api\ProductResource;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -22,7 +24,12 @@ class ProductController extends Controller
      */
     public function index(ProductIndexRequest $request): AnonymousResourceCollection
     {
-        $query = Product::query()->with('category');
+        $query = Product::query()->with([
+            'category',
+            'variants' => fn (HasMany $query) => $query
+                ->orderBy('sort_order')
+                ->orderBy('id'),
+        ]);
 
         $search = (string) $request->validated('search', '');
         $category = (string) $request->validated('category', '');
@@ -56,7 +63,20 @@ class ProductController extends Controller
             $query->where('is_active', $request->boolean('is_active'));
         }
 
+        if ($request->has('featured')) {
+            $query->where('is_featured', $request->boolean('featured'));
+        }
+
+        if ($request->has('in_stock')) {
+            $request->boolean('in_stock')
+                ? $query->inStock()
+                : $query->outOfStock();
+        }
+
         switch ($sort) {
+            case 'featured':
+                $query->orderByDesc('is_featured')->latest()->orderByDesc('id');
+                break;
             case 'price_asc':
                 $query->orderBy('price');
                 break;
@@ -84,13 +104,14 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request, ProductImageManager $images): JsonResponse
     {
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except(['image', 'variants']);
 
         $slug = $data['slug'] ?? null;
         $data['slug'] = is_string($slug) && $slug !== ''
             ? $slug
             : Product::generateUniqueSlug((string) $data['name']);
         $data['is_active'] = $data['is_active'] ?? true;
+        $data['is_featured'] = $data['is_featured'] ?? false;
 
         $image = $request->file('image');
         if ($image instanceof UploadedFile) {
@@ -99,7 +120,12 @@ class ProductController extends Controller
 
         $product = Product::query()->create($data);
 
-        return (new ProductResource($product->load('category')))
+        $variants = $request->validated('variants');
+        if (is_array($variants)) {
+            $this->syncVariants($product, $variants);
+        }
+
+        return (new ProductResource($product->load(['category', 'variants'])))
             ->response()
             ->setStatusCode(201);
     }
@@ -109,7 +135,7 @@ class ProductController extends Controller
      */
     public function show(Product $product): ProductResource
     {
-        return new ProductResource($product->load('category'));
+        return new ProductResource($product->load(['category', 'variants']));
     }
 
     /**
@@ -117,7 +143,7 @@ class ProductController extends Controller
      */
     public function update(UpdateProductRequest $request, Product $product, ProductImageManager $images): ProductResource
     {
-        $data = $request->safe()->except('image');
+        $data = $request->safe()->except(['image', 'variants']);
 
         if (array_key_exists('slug', $data) && ($data['slug'] === null || $data['slug'] === '')) {
             unset($data['slug']);
@@ -130,7 +156,12 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return new ProductResource($product->load('category'));
+        $variants = $request->validated('variants');
+        if (is_array($variants)) {
+            $this->syncVariants($product, $variants);
+        }
+
+        return new ProductResource($product->load(['category', 'variants']));
     }
 
     /**
@@ -143,5 +174,47 @@ class ProductController extends Controller
         $product->delete();
 
         return response()->noContent();
+    }
+
+    /**
+     * Create or update the supplied variants.
+     *
+     * Omitted variants are deliberately left intact so order and cart
+     * references are not invalidated. Administrators can deactivate a
+     * variant instead of deleting it.
+     *
+     * @param  array<mixed>  $variants
+     */
+    private function syncVariants(Product $product, array $variants): void
+    {
+        foreach ($variants as $variantData) {
+            if (! is_array($variantData)) {
+                continue;
+            }
+
+            $attributes = [
+                'name' => (string) ($variantData['name'] ?? ''),
+                'price' => $variantData['price'] ?? 0,
+                'stock' => (int) ($variantData['stock'] ?? 0),
+                'is_active' => (bool) ($variantData['is_active'] ?? true),
+                'sort_order' => (int) ($variantData['sort_order'] ?? 0),
+            ];
+
+            $variantId = $variantData['id'] ?? null;
+
+            if ($variantId !== null) {
+                $variant = $product->variants()
+                    ->whereKey((int) $variantId)
+                    ->first();
+
+                if ($variant instanceof ProductVariant) {
+                    $variant->update($attributes);
+
+                    continue;
+                }
+            }
+
+            $product->variants()->create($attributes);
+        }
     }
 }

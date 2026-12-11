@@ -7,14 +7,15 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Product;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $order_id
  * @property int|null $product_id
+ * @property int|null $product_variant_id
  * @property string $product_name
+ * @property string|null $variant_name
  * @property string $unit_price
  * @property int $quantity
  * @property string $subtotal
@@ -22,8 +23,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Order $order
  * @property-read Product|null $product
+ * @property-read ProductVariant|null $variant
  */
-#[Fillable(['order_id', 'product_id', 'product_name', 'unit_price', 'quantity', 'subtotal'])]
+#[Fillable(['order_id', 'product_id', 'product_variant_id', 'product_name', 'variant_name', 'unit_price', 'quantity', 'subtotal'])]
 class OrderItem extends Model
 {
     /** @use HasFactory<OrderItemFactory> */
@@ -61,5 +63,15 @@ class OrderItem extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * Get the variant referenced by the item.
+     *
+     * @return BelongsTo<ProductVariant, $this>
+     */
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'product_variant_id');
     }
 }

@@ -90,6 +90,9 @@ function normalizeMockOrder(value: unknown): MockOrder | null {
         return null;
     }
 
+    const customerId =
+        typeof order.customerId === 'string' ? order.customerId : null;
+
     const items = order.items
         .map(normalizeCartItem)
         .filter((item): item is CartItem => item !== null);
@@ -101,6 +104,7 @@ function normalizeMockOrder(value: unknown): MockOrder | null {
     return {
         id: order.id,
         orderNumber: order.orderNumber,
+        customerId,
         customer,
         items,
         subtotal: order.subtotal,
@@ -193,6 +197,7 @@ function generateOrderNumber(existingOrders: MockOrder[]): string {
 export function placeMockOrder(
     items: CartItem[],
     customer: CheckoutCustomer,
+    customerId: string | null = null,
 ): { order: MockOrder } | { error: string } {
     if (items.length === 0) {
         return { error: 'Your cart is empty.' };
@@ -225,6 +230,7 @@ export function placeMockOrder(
             .toString(36)
             .slice(2, 6)}`,
         orderNumber,
+        customerId,
         customer: {
             ...customer,
             fullName: customer.fullName.trim(),

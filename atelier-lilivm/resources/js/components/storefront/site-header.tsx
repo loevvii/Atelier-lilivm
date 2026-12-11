@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import { ArrowUpRight, Menu } from 'lucide-react';
 import { useState } from 'react';
 import { Container } from '@/components/storefront/container';
+import { useMockAuth } from '@/hooks/use-mock-auth';
 import { useTemporaryCart } from '@/hooks/use-temporary-cart';
 import {
     Sheet,
@@ -20,12 +21,13 @@ const primaryNavItems = [
 
 export function SiteHeader() {
     const page = usePage();
-    const auth = page.props.auth as
+    const backendAuth = page.props.auth as
         | { user?: { name: string; role?: string } | null }
         | undefined;
+    const { customer, isLoading: isAuthLoading } = useMockAuth();
     const { itemCount } = useTemporaryCart();
     const [mobileOpen, setMobileOpen] = useState(false);
-    const user = auth?.user ?? null;
+    const backendUser = backendAuth?.user ?? null;
     const cartLabel = itemCount > 0 ? `Cart (${itemCount})` : 'Cart';
 
     const currentPath = page.url.split('?')[0];
@@ -60,15 +62,15 @@ export function SiteHeader() {
                 </nav>
 
                 <div className="hidden items-center gap-4 text-xs uppercase tracking-[0.14em] text-atelier-muted lg:flex">
-                    {user ? (
+                    {customer ? (
                         <Link
-                            href="/orders"
+                            href="/account/orders"
                             className="transition-colors hover:text-atelier-ink"
                         >
                             Orders
                         </Link>
                     ) : null}
-                    {user?.role === 'admin' ? (
+                    {backendUser?.role === 'admin' ? (
                         <Link
                             href="/admin"
                             className="transition-colors hover:text-atelier-ink"
@@ -76,18 +78,34 @@ export function SiteHeader() {
                             Admin
                         </Link>
                     ) : null}
-                    {user ? (
-                        <span className="max-w-[10rem] truncate text-atelier-muted">
-                            {user.name}
-                        </span>
-                    ) : (
-                        <Link
-                            href="/login"
-                            className="transition-colors hover:text-atelier-ink"
-                        >
-                            Log in
-                        </Link>
-                    )}
+                    {customer ? (
+                        <>
+                            <Link
+                                href="/account"
+                                className="transition-colors hover:text-atelier-ink"
+                            >
+                                Account
+                            </Link>
+                            <span className="max-w-[10rem] truncate text-atelier-muted">
+                                {customer.name}
+                            </span>
+                        </>
+                    ) : !isAuthLoading ? (
+                        <>
+                            <Link
+                                href="/account/login"
+                                className="transition-colors hover:text-atelier-ink"
+                            >
+                                Log in
+                            </Link>
+                            <Link
+                                href="/account/register"
+                                className="transition-colors hover:text-atelier-ink"
+                            >
+                                Register
+                            </Link>
+                        </>
+                    ) : null}
                 </div>
 
                 <button
@@ -135,16 +153,16 @@ export function SiteHeader() {
                         ))}
 
                         <div className="mt-4 flex flex-col gap-3 px-2 text-xs uppercase tracking-[0.16em] text-atelier-muted">
-                            {user ? (
+                            {customer ? (
                                 <Link
-                                    href="/orders"
+                                    href="/account/orders"
                                     onClick={() => setMobileOpen(false)}
                                     className="transition-colors hover:text-atelier-ink"
                                 >
                                     Orders
                                 </Link>
                             ) : null}
-                            {user?.role === 'admin' ? (
+                            {backendUser?.role === 'admin' ? (
                                 <Link
                                     href="/admin"
                                     onClick={() => setMobileOpen(false)}
@@ -153,17 +171,35 @@ export function SiteHeader() {
                                     Admin dashboard
                                 </Link>
                             ) : null}
-                            {user ? (
-                                <span>Signed in as {user.name}</span>
-                            ) : (
-                                <Link
-                                    href="/login"
-                                    onClick={() => setMobileOpen(false)}
-                                    className="transition-colors hover:text-atelier-ink"
-                                >
-                                    Log in
-                                </Link>
-                            )}
+                            {customer ? (
+                                <>
+                                    <Link
+                                        href="/account"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="transition-colors hover:text-atelier-ink"
+                                    >
+                                        Account
+                                    </Link>
+                                    <span>Signed in as {customer.name}</span>
+                                </>
+                            ) : !isAuthLoading ? (
+                                <>
+                                    <Link
+                                        href="/account/login"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="transition-colors hover:text-atelier-ink"
+                                    >
+                                        Log in
+                                    </Link>
+                                    <Link
+                                        href="/account/register"
+                                        onClick={() => setMobileOpen(false)}
+                                        className="transition-colors hover:text-atelier-ink"
+                                    >
+                                        Register
+                                    </Link>
+                                </>
+                            ) : null}
                         </div>
                     </nav>
                 </SheetContent>

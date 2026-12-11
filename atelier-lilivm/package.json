@@ -6,6 +6,9 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "dev": "vp dev",
+        "dev:spa": "vp dev resources/js/spa",
+        "build:spa": "vp build resources/js/spa",
+        "preview:spa": "vp preview resources/js/spa",
         "check": "vp check",
         "check:fix": "vp check --fix",
         "types:check": "tsc --noEmit"

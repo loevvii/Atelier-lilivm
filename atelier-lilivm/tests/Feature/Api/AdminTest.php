@@ -148,7 +148,11 @@ test('administrators can list all orders and update status', function () {
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $order->id);
 
-    $this->patchJson("/api/admin/orders/{$order->id}", [
+    $this->getJson("/api/admin/orders/{$order->order_number}")
+        ->assertOk()
+        ->assertJsonPath('data.order_number', $order->order_number);
+
+    $this->patchJson("/api/admin/orders/{$order->order_number}", [
         'status' => Order::STATUS_SHIPPED,
     ])->assertOk()
         ->assertJsonPath('data.status', 'shipped');
@@ -192,4 +196,50 @@ test('the admin dashboard summarizes the store', function () {
         ->assertJsonPath('totals.revenue', '1250.00')
         ->assertJsonPath('low_stock_products.0.id', $product->id)
         ->assertJsonPath('recent_orders.0.id', $order->id);
+});
+
+test('administrators can create and update product variants', function () {
+    $admin = User::factory()->admin()->create();
+    $category = Category::factory()->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->postJson('/api/admin/products', [
+        'category_id' => $category->id,
+        'name' => 'Variant Admin Print',
+        'product_type' => Product::TYPE_ART_PRINT,
+        'price' => 850,
+        'stock' => 10,
+        'is_featured' => true,
+        'variants' => [
+            ['name' => 'A5', 'price' => 550, 'stock' => 5, 'sort_order' => 0],
+            ['name' => 'A4', 'price' => 850, 'stock' => 4, 'sort_order' => 1],
+        ],
+    ])->assertCreated()
+        ->assertJsonPath('data.is_featured', true)
+        ->assertJsonCount(2, 'data.variants');
+
+    $product = Product::query()->where('slug', 'variant-admin-print')->firstOrFail();
+    $variant = $product->variants()->where('name', 'A5')->firstOrFail();
+
+    $this->patchJson("/api/admin/products/{$product->slug}", [
+        'variants' => [
+            ['id' => $variant->id, 'name' => 'A5', 'price' => 600, 'stock' => 3, 'sort_order' => 0],
+            ['name' => 'A3', 'price' => 1200, 'stock' => 2, 'sort_order' => 2],
+        ],
+    ])->assertOk()
+        ->assertJsonCount(3, 'data.variants')
+        ->assertJsonFragment([
+            'name' => 'A5',
+            'price' => '600.00',
+            'stock' => 3,
+        ])
+        ->assertJsonFragment([
+            'name' => 'A3',
+            'price' => '1200.00',
+            'stock' => 2,
+        ]);
+
+    expect($variant->fresh()->price)->toBe('600.00')
+        ->and($variant->fresh()->stock)->toBe(3);
 });

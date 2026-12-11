@@ -2,6 +2,7 @@
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductVariant;
 
 beforeEach(function () {
     $this->artPrints = Category::factory()->create([
@@ -134,4 +135,83 @@ test('public product listing paginates', function () {
         ->assertJsonCount(2, 'data')
         ->assertJsonPath('meta.per_page', 2)
         ->assertJsonPath('meta.total', 3);
+});
+
+test('public product details expose active variants with derived price and stock', function () {
+    $product = Product::factory()->for($this->artPrints)->create([
+        'name' => 'Variant Print',
+        'slug' => 'variant-print',
+        'price' => 850,
+        'stock' => 10,
+        'product_type' => Product::TYPE_ART_PRINT,
+        'is_active' => true,
+    ]);
+
+    ProductVariant::factory()->for($product)->create([
+        'name' => 'A5',
+        'price' => 550,
+        'stock' => 8,
+        'sort_order' => 0,
+    ]);
+    ProductVariant::factory()->for($product)->create([
+        'name' => 'A4',
+        'price' => 850,
+        'stock' => 5,
+        'sort_order' => 1,
+    ]);
+    ProductVariant::factory()->for($product)->create([
+        'name' => 'A3',
+        'price' => 1200,
+        'stock' => 0,
+        'sort_order' => 2,
+    ]);
+    ProductVariant::factory()->for($product)->create([
+        'name' => 'Hidden',
+        'price' => 1,
+        'stock' => 99,
+        'is_active' => false,
+        'sort_order' => 3,
+    ]);
+
+    $this->getJson("/api/products/{$product->slug}")
+        ->assertOk()
+        ->assertJsonPath('data.price', '550.00')
+        ->assertJsonPath('data.stock', 13)
+        ->assertJsonPath('data.has_variants', true)
+        ->assertJsonCount(3, 'data.variants')
+        ->assertJsonPath('data.variants.0.name', 'A5');
+});
+
+test('featured and availability filters use product and variant stock', function () {
+    $featured = Product::factory()->for($this->artPrints)->featured()->create([
+        'stock' => 0,
+    ]);
+    ProductVariant::factory()->for($featured)->create([
+        'name' => 'A5',
+        'stock' => 3,
+        'is_active' => true,
+    ]);
+
+    $outOfStock = Product::factory()->for($this->artPrints)->create([
+        'stock' => 0,
+        'is_featured' => false,
+    ]);
+    Product::factory()->for($this->artPrints)->create([
+        'stock' => 5,
+        'is_featured' => false,
+    ]);
+
+    $this->getJson('/api/products?featured=1')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $featured->id);
+
+    $this->getJson('/api/products?in_stock=1')
+        ->assertOk()
+        ->assertJsonCount(2, 'data');
+
+    $this->getJson('/api/products?in_stock=0')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $outOfStock->id);
 });

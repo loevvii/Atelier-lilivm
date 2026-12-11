@@ -18,12 +18,30 @@ use Illuminate\Support\Carbon;
  * @property string $total
  * @property string $status
  * @property string $shipping_address
+ * @property string|null $shipping_name
+ * @property string|null $shipping_phone
+ * @property string|null $shipping_city
+ * @property string|null $shipping_province
+ * @property string|null $shipping_postal_code
+ * @property string|null $delivery_instructions
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user
  * @property-read Collection<int, OrderItem> $items
  */
-#[Fillable(['user_id', 'order_number', 'total', 'status', 'shipping_address'])]
+#[Fillable([
+    'user_id',
+    'order_number',
+    'total',
+    'status',
+    'shipping_address',
+    'shipping_name',
+    'shipping_phone',
+    'shipping_city',
+    'shipping_province',
+    'shipping_postal_code',
+    'delivery_instructions',
+])]
 class Order extends Model
 {
     public const STATUS_PENDING = 'pending';

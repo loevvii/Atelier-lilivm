@@ -3,6 +3,7 @@
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
 
@@ -97,4 +98,55 @@ test('a customer cannot modify another customer cart', function () {
     $this->deleteJson("/api/cart/items/{$item->id}")->assertNotFound();
 
     expect($item->fresh()->quantity)->toBe(1);
+});
+
+test('cart keeps selected variants separate and uses variant stock and prices', function () {
+    $user = User::factory()->create();
+    $product = Product::factory()->create([
+        'price' => 500,
+        'stock' => 10,
+        'is_active' => true,
+    ]);
+    $a5 = ProductVariant::factory()->for($product)->create([
+        'name' => 'A5',
+        'price' => 550,
+        'stock' => 3,
+        'is_active' => true,
+    ]);
+    $a4 = ProductVariant::factory()->for($product)->create([
+        'name' => 'A4',
+        'price' => 800,
+        'stock' => 2,
+        'is_active' => true,
+    ]);
+
+    Sanctum::actingAs($user);
+
+    $this->postJson('/api/cart/items', [
+        'product_id' => $product->id,
+        'product_variant_id' => $a5->id,
+        'quantity' => 1,
+    ])->assertOk()
+        ->assertJsonPath('data.items.0.unit_price', '550.00');
+
+    $this->postJson('/api/cart/items', [
+        'product_id' => $product->id,
+        'product_variant_id' => $a4->id,
+        'quantity' => 1,
+    ])->assertOk()
+        ->assertJsonCount(2, 'data.items')
+        ->assertJsonPath('data.total', '1350.00');
+
+    $this->postJson('/api/cart/items', [
+        'product_id' => $product->id,
+        'product_variant_id' => $a5->id,
+        'quantity' => 3,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('quantity');
+
+    $this->postJson('/api/cart/items', [
+        'product_id' => $product->id,
+        'quantity' => 1,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('product_variant_id');
 });

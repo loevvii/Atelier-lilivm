@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 
 test('a category has many products and a product belongs to a category', function () {
@@ -81,4 +82,34 @@ test('models cast their attributes to application types', function () {
 test('a user with the admin role is identified as an administrator', function () {
     expect(User::factory()->admin()->create()->isAdmin())->toBeTrue()
         ->and(User::factory()->create()->isAdmin())->toBeFalse();
+});
+
+test('variants are related to products and drive cart pricing', function () {
+    $product = Product::factory()->create(['price' => 500, 'stock' => 10]);
+    $variant = ProductVariant::factory()->for($product)->create([
+        'price' => 550,
+        'stock' => 2,
+    ]);
+    $cart = Cart::factory()->create();
+    $item = CartItem::factory()->for($cart)->for($product)->create([
+        'product_variant_id' => $variant->id,
+        'quantity' => 2,
+    ]);
+
+    expect($product->variants->first()->is($variant))->toBeTrue()
+        ->and($variant->product->is($product))->toBeTrue()
+        ->and($item->variant->is($variant))->toBeTrue()
+        ->and($item->subtotal)->toBe(1100.0)
+        ->and($cart->fresh()->total)->toBe(1100.0);
+});
+
+test('variant stock contributes to the in-stock scope', function () {
+    $product = Product::factory()->create(['stock' => 0]);
+    ProductVariant::factory()->for($product)->create([
+        'stock' => 3,
+        'is_active' => true,
+    ]);
+
+    expect(Product::query()->inStock()->pluck('id')->all())->toContain($product->id)
+        ->and(Product::query()->outOfStock()->pluck('id')->all())->not->toContain($product->id);
 });

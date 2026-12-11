@@ -25,6 +25,15 @@ class ProductSeeder extends Seeder
 
         Product::query()->whereIn('slug', $legacyProductSlugs)->delete();
 
+        $featuredSlugs = [
+            'moonlit-reverie-enamel-pin',
+            'little-star-enamel-pin',
+            'dreamscape-enamel-pin',
+            'midnight-garden-enamel-pin',
+            'soft-cloud-club-matte-sticker',
+            'honeyed-afternoon-holographic-sticker',
+        ];
+
         $products = [
             [
                 'category' => 'art-prints',
@@ -178,6 +187,7 @@ class ProductSeeder extends Seeder
                     'price' => $product['price'],
                     'stock' => $product['stock'],
                     'is_active' => true,
+                    'is_featured' => in_array($product['slug'], $featuredSlugs, true),
                 ],
             );
         }

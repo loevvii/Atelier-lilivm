@@ -25,7 +25,9 @@ class OrderItemFactory extends Factory
         return [
             'order_id' => Order::factory(),
             'product_id' => Product::factory(),
+            'product_variant_id' => null,
             'product_name' => fake()->words(3, true),
+            'variant_name' => null,
             'unit_price' => $unitPrice,
             'quantity' => $quantity,
             'subtotal' => round($unitPrice * $quantity, 2),

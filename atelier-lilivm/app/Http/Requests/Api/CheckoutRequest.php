@@ -22,7 +22,13 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'shipping_name' => ['required', 'string', 'max:255'],
+            'shipping_phone' => ['required', 'string', 'max:30'],
             'shipping_address' => ['required', 'string', 'max:1000'],
+            'shipping_city' => ['required', 'string', 'max:100'],
+            'shipping_province' => ['required', 'string', 'max:100'],
+            'shipping_postal_code' => ['required', 'string', 'max:20'],
+            'delivery_instructions' => ['sometimes', 'nullable', 'string', 'max:500'],
         ];
     }
 }

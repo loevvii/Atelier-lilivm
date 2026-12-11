@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\LoginRequest;
 use App\Http\Requests\Api\RegisterRequest;
+use App\Http\Requests\Api\UpdateProfileRequest;
 use App\Http\Resources\Api\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -83,5 +84,23 @@ class AuthController extends Controller
     public function user(Request $request): UserResource
     {
         return new UserResource($this->authenticatedUser($request));
+    }
+
+    /**
+     * Update the authenticated customer's profile.
+     */
+    public function update(UpdateProfileRequest $request): UserResource
+    {
+        $user = $this->authenticatedUser($request);
+        $data = $request->validated();
+
+        if (isset($data['email']) && $data['email'] !== $user->email) {
+            $user->email_verified_at = null;
+        }
+
+        $user->fill($data);
+        $user->save();
+
+        return new UserResource($user->refresh());
     }
 }

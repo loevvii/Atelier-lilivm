@@ -74,7 +74,7 @@ class Cart extends Model
     protected function total(): Attribute
     {
         return Attribute::get(function (): float {
-            $this->loadMissing('items.product');
+            $this->loadMissing(['items.product', 'items.variant']);
 
             return (float) $this->items->sum(fn (CartItem $item): float => $item->subtotal);
         });

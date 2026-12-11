@@ -18,8 +18,8 @@ test('customers only see their own orders', function () {
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.id', $ownOrder->id);
 
-    $this->getJson("/api/orders/{$ownOrder->id}")->assertOk();
-    $this->getJson("/api/orders/{$otherOrder->id}")->assertNotFound();
+    $this->getJson("/api/orders/{$ownOrder->order_number}")->assertOk();
+    $this->getJson("/api/orders/{$otherOrder->order_number}")->assertNotFound();
 });
 
 test('an order exposes its item snapshots', function () {
@@ -36,7 +36,7 @@ test('an order exposes its item snapshots', function () {
 
     Sanctum::actingAs($customer);
 
-    $this->getJson("/api/orders/{$order->id}")
+    $this->getJson("/api/orders/{$order->order_number}")
         ->assertOk()
         ->assertJsonPath('data.items.0.product_name', 'Snapshot Print')
         ->assertJsonPath('data.items.0.unit_price', '250.00')

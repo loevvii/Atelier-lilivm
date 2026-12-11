@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\OrderResource;
-use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -29,12 +28,13 @@ class OrderController extends Controller
     /**
      * Show one of the authenticated customer's orders.
      */
-    public function show(Request $request, Order $order): OrderResource
+    public function show(Request $request, string $orderNumber): OrderResource
     {
         $order = $this->authenticatedUser($request)
             ->orders()
             ->with('items')
-            ->findOrFail($order->id);
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
 
         return new OrderResource($order);
     }

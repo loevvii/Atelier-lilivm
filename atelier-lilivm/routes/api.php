@@ -27,6 +27,7 @@ Route::get('/categories/{category}', [CategoryController::class, 'show']);
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/user', [AuthController::class, 'user']);
+    Route::patch('/user', [AuthController::class, 'update']);
     Route::post('/logout', [AuthController::class, 'logout']);
 
     Route::get('/cart', [CartController::class, 'show']);
@@ -37,7 +38,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::post('/checkout', [CheckoutController::class, 'store']);
 
     Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{order}', [OrderController::class, 'show']);
+    Route::get('/orders/{orderNumber}', [OrderController::class, 'show']);
 });
 
 Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function (): void {
@@ -47,6 +48,6 @@ Route::middleware(['auth:sanctum', 'admin'])->prefix('admin')->group(function ()
     Route::apiResource('categories', AdminCategoryController::class);
 
     Route::get('/orders', [AdminOrderController::class, 'index']);
-    Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
-    Route::patch('/orders/{order}', [AdminOrderController::class, 'update']);
+    Route::get('/orders/{orderNumber}', [AdminOrderController::class, 'show']);
+    Route::patch('/orders/{orderNumber}', [AdminOrderController::class, 'update']);
 });
