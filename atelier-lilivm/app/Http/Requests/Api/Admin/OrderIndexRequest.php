@@ -26,6 +26,7 @@ class OrderIndexRequest extends FormRequest
         return [
             'status' => ['sometimes', 'string', Rule::in(Order::STATUSES)],
             'search' => ['sometimes', 'string', 'max:255'],
+            'sort' => ['sometimes', 'string', Rule::in(['newest', 'oldest'])],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
         ];
     }

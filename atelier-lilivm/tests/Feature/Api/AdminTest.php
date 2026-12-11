@@ -50,9 +50,35 @@ test('administrators can create, update, and delete products', function () {
         ->assertJsonPath('data.price', '800.00')
         ->assertJsonPath('data.is_active', false);
 
+    $this->patchJson("/api/admin/products/{$product->slug}", [
+        'stock' => 3,
+    ])->assertOk()
+        ->assertJsonPath('data.stock', 3);
+
+    expect($product->fresh()->stock)->toBe(3);
+
     $this->deleteJson("/api/admin/products/{$product->slug}")->assertNoContent();
 
     $this->assertDatabaseMissing('products', ['id' => $product->id]);
+});
+
+test('administrators can update inventory stock and negative stock is rejected', function () {
+    $admin = User::factory()->admin()->create();
+    $product = Product::factory()->create(['stock' => 8, 'is_active' => true]);
+
+    Sanctum::actingAs($admin);
+
+    $this->patchJson("/api/admin/products/{$product->slug}", [
+        'stock' => 2,
+    ])->assertOk()
+        ->assertJsonPath('data.stock', 2);
+
+    expect($product->fresh()->stock)->toBe(2);
+
+    $this->patchJson("/api/admin/products/{$product->slug}", [
+        'stock' => -1,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('stock');
 });
 
 test('administrators can upload and replace product images', function () {
@@ -153,11 +179,35 @@ test('administrators can list all orders and update status', function () {
         ->assertJsonPath('data.order_number', $order->order_number);
 
     $this->patchJson("/api/admin/orders/{$order->order_number}", [
+        'status' => Order::STATUS_PROCESSING,
+    ])->assertOk()
+        ->assertJsonPath('data.status', 'processing');
+
+    $this->patchJson("/api/admin/orders/{$order->order_number}", [
         'status' => Order::STATUS_SHIPPED,
     ])->assertOk()
         ->assertJsonPath('data.status', 'shipped');
 
     expect($order->fresh()->status)->toBe(Order::STATUS_SHIPPED);
+});
+
+test('administrators can sort orders by date', function () {
+    $admin = User::factory()->admin()->create();
+    $older = Order::factory()->create();
+    $older->created_at = now()->subDay();
+    $older->save();
+
+    $newer = Order::factory()->create();
+
+    Sanctum::actingAs($admin);
+
+    $this->getJson('/api/admin/orders?sort=oldest')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $older->id);
+
+    $this->getJson('/api/admin/orders?sort=newest')
+        ->assertOk()
+        ->assertJsonPath('data.0.id', $newer->id);
 });
 
 test('administrators cannot set an invalid order status', function () {
@@ -166,10 +216,24 @@ test('administrators cannot set an invalid order status', function () {
 
     Sanctum::actingAs($admin);
 
-    $this->patchJson("/api/admin/orders/{$order->id}", [
+    $this->patchJson("/api/admin/orders/{$order->order_number}", [
         'status' => 'lost',
     ])->assertUnprocessable()
         ->assertJsonValidationErrors('status');
+});
+
+test('administrators cannot skip order status transitions', function () {
+    $admin = User::factory()->admin()->create();
+    $order = Order::factory()->create(['status' => Order::STATUS_PENDING]);
+
+    Sanctum::actingAs($admin);
+
+    $this->patchJson("/api/admin/orders/{$order->order_number}", [
+        'status' => Order::STATUS_DELIVERED,
+    ])->assertUnprocessable()
+        ->assertJsonValidationErrors('status');
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_PENDING);
 });
 
 test('the admin dashboard summarizes the store', function () {
@@ -190,9 +254,13 @@ test('the admin dashboard summarizes the store', function () {
     $this->getJson('/api/admin/dashboard')
         ->assertOk()
         ->assertJsonPath('totals.products', 1)
+        ->assertJsonPath('totals.active_products', 1)
         ->assertJsonPath('totals.categories', 1)
         ->assertJsonPath('totals.customers', 1)
         ->assertJsonPath('totals.orders', 1)
+        ->assertJsonPath('totals.pending_orders', 0)
+        ->assertJsonPath('totals.low_stock_products', 1)
+        ->assertJsonPath('totals.out_of_stock_products', 0)
         ->assertJsonPath('totals.revenue', '1250.00')
         ->assertJsonPath('low_stock_products.0.id', $product->id)
         ->assertJsonPath('recent_orders.0.id', $order->id);

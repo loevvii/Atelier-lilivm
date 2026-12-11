@@ -65,6 +65,20 @@ export function AccountLayout({ children }: { children: ReactNode }) {
                                 {item.label}
                             </Link>
                         ))}
+
+                        {user.role === 'admin' ? (
+                            <Link
+                                to="/admin"
+                                className={cn(
+                                    'whitespace-nowrap rounded-[2px] border px-3 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-3',
+                                    isActive('/admin')
+                                        ? 'border-atelier-ink bg-atelier-ink text-atelier-bg lg:border-atelier-ink lg:bg-transparent lg:text-atelier-ink'
+                                        : 'border-atelier-border text-atelier-muted hover:border-atelier-ink hover:text-atelier-ink lg:border-atelier-border',
+                                )}
+                            >
+                                Admin dashboard
+                            </Link>
+                        ) : null}
                     </nav>
 
                     <button

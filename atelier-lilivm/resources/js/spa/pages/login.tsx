@@ -11,7 +11,8 @@ type LoginErrors = Partial<Record<'email' | 'password' | 'form', string>>;
 export default function LoginPage() {
     const { user, isLoading, login } = useAuth();
     const location = useHashLocation();
-    const redirect = getSafeRedirect(location.query.get('redirect'));
+    const fallback = user?.role === 'admin' ? '/admin' : '/account';
+    const redirect = getSafeRedirect(location.query.get('redirect'), fallback);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [errors, setErrors] = useState<LoginErrors>({});
@@ -27,7 +28,9 @@ export default function LoginPage() {
         return (
             <PageLoading
                 message={
-                    user ? 'Redirecting to your account…' : 'Loading account…'
+                    user?.role === 'admin'
+                        ? 'Opening the admin dashboard…'
+                        : 'Redirecting to your account…'
                 }
             />
         );
@@ -61,8 +64,18 @@ export default function LoginPage() {
         setIsSubmitting(true);
 
         try {
-            await login(email, password);
-            navigate(redirect, true);
+            const loggedInUser = await login(email, password);
+            const requestedRedirect = location.query.get('redirect');
+            const destination = requestedRedirect
+                ? getSafeRedirect(
+                      requestedRedirect,
+                      loggedInUser.role === 'admin' ? '/admin' : '/account',
+                  )
+                : loggedInUser.role === 'admin'
+                  ? '/admin'
+                  : '/account';
+
+            navigate(destination, true);
         } catch (loginError) {
             if (loginError instanceof ApiError && loginError.status === 422) {
                 const emailError = loginError.errors.email?.[0];

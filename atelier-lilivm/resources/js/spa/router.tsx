@@ -6,6 +6,7 @@ import {
 } from 'react';
 import { PageLoading } from '@/spa/components/page-loading';
 import { useAuth } from '@/spa/context/auth';
+import AdminUnauthorizedPage from '@/spa/admin/pages/unauthorized';
 
 type HashLocation = {
     path: string;
@@ -109,6 +110,36 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
     if (!user) {
         return <PageLoading message="Redirecting to sign in…" />;
+    }
+
+    return <>{children}</>;
+}
+
+export function RequireAdmin({ children }: { children: ReactNode }) {
+    const { user, isLoading } = useAuth();
+
+    useEffect(() => {
+        if (isLoading || user) {
+            return;
+        }
+
+        const current = window.location.hash.replace(/^#/, '') || '/';
+        navigate(
+            `/account/login?redirect=${encodeURIComponent(current)}`,
+            true,
+        );
+    }, [isLoading, user]);
+
+    if (isLoading) {
+        return <PageLoading message="Checking administrator access…" />;
+    }
+
+    if (!user) {
+        return <PageLoading message="Redirecting to sign in…" />;
+    }
+
+    if (user.role !== 'admin') {
+        return <AdminUnauthorizedPage />;
     }
 
     return <>{children}</>;

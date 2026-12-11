@@ -1,4 +1,13 @@
 import { useEffect } from 'react';
+import { AdminLayout } from '@/spa/admin/admin-layout';
+import AdminCategoriesPage from '@/spa/admin/pages/categories';
+import AdminDashboardPage from '@/spa/admin/pages/dashboard';
+import AdminInventoryPage from '@/spa/admin/pages/inventory';
+import AdminOrdersPage from '@/spa/admin/pages/orders/index';
+import AdminOrderShowPage from '@/spa/admin/pages/orders/show';
+import AdminProductCreatePage from '@/spa/admin/pages/products/create';
+import AdminProductEditPage from '@/spa/admin/pages/products/edit';
+import AdminProductsPage from '@/spa/admin/pages/products/index';
 import { SiteFooter } from '@/spa/components/site-footer';
 import { SiteHeader } from '@/spa/components/site-header';
 import AboutPage from '@/spa/pages/about';
@@ -18,7 +27,7 @@ import OrderConfirmationPage from '@/spa/pages/order-confirmation';
 import ProductPage from '@/spa/pages/product';
 import RegisterPage from '@/spa/pages/register';
 import ShopPage from '@/spa/pages/shop';
-import { RequireAuth, useHashLocation } from '@/spa/router';
+import { RequireAdmin, RequireAuth, useHashLocation } from '@/spa/router';
 
 export default function App() {
     const location = useHashLocation();
@@ -28,6 +37,38 @@ export default function App() {
         document.title = 'Atelier Lilivm';
         window.scrollTo(0, 0);
     }, [location.path]);
+
+    if (segments[0] === 'admin') {
+        let adminPage = <NotFoundPage />;
+
+        if (location.path === '/admin') {
+            adminPage = <AdminDashboardPage />;
+        } else if (location.path === '/admin/products') {
+            adminPage = <AdminProductsPage />;
+        } else if (location.path === '/admin/products/create') {
+            adminPage = <AdminProductCreatePage />;
+        } else if (
+            segments[1] === 'products' &&
+            segments[2] &&
+            segments[3] === 'edit'
+        ) {
+            adminPage = <AdminProductEditPage slug={segments[2]} />;
+        } else if (location.path === '/admin/categories') {
+            adminPage = <AdminCategoriesPage />;
+        } else if (location.path === '/admin/inventory') {
+            adminPage = <AdminInventoryPage />;
+        } else if (location.path === '/admin/orders') {
+            adminPage = <AdminOrdersPage />;
+        } else if (segments[1] === 'orders' && segments[2]) {
+            adminPage = <AdminOrderShowPage orderNumber={segments[2]} />;
+        }
+
+        return (
+            <RequireAdmin>
+                <AdminLayout>{adminPage}</AdminLayout>
+            </RequireAdmin>
+        );
+    }
 
     let page = <NotFoundPage />;
 

@@ -62,8 +62,37 @@ class Order extends Model
         self::STATUS_CANCELLED,
     ];
 
+    /**
+     * Allowed status transitions for store administration.
+     *
+     * @var array<string, array<int, string>>
+     */
+    public const STATUS_TRANSITIONS = [
+        self::STATUS_PENDING => [self::STATUS_PROCESSING, self::STATUS_CANCELLED],
+        self::STATUS_PROCESSING => [self::STATUS_SHIPPED, self::STATUS_CANCELLED],
+        self::STATUS_SHIPPED => [self::STATUS_DELIVERED],
+        self::STATUS_DELIVERED => [],
+        self::STATUS_CANCELLED => [],
+    ];
+
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
+
+    /**
+     * Determine whether the order can move to the supplied status.
+     */
+    public function canTransitionTo(string $status): bool
+    {
+        if (! in_array($status, self::STATUSES, true)) {
+            return false;
+        }
+
+        if ($status === $this->status) {
+            return true;
+        }
+
+        return in_array($status, self::STATUS_TRANSITIONS[$this->status] ?? [], true);
+    }
 
     /**
      * Get the attributes that should be cast.

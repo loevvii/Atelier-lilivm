@@ -21,6 +21,7 @@ class OrderController extends Controller
 
         $status = (string) $request->validated('status', '');
         $search = (string) $request->validated('search', '');
+        $sort = (string) $request->validated('sort', 'newest');
         $perPage = (int) $request->validated('per_page', 15);
 
         if ($status !== '') {
@@ -38,7 +39,11 @@ class OrderController extends Controller
         }
 
         return OrderResource::collection(
-            $query->latest()->orderByDesc('id')->paginate($perPage)->withQueryString(),
+            ($sort === 'oldest'
+                ? $query->oldest()->orderBy('id')
+                : $query->latest()->orderByDesc('id'))
+                ->paginate($perPage)
+                ->withQueryString(),
         );
     }
 

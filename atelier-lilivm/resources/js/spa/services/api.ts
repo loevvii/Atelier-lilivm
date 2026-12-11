@@ -107,8 +107,13 @@ export async function apiRequest<T>(
     const headers: Record<string, string> = {
         Accept: 'application/json',
     };
+    const requestBody = options.body;
+    const formData =
+        typeof FormData !== 'undefined' && requestBody instanceof FormData
+            ? requestBody
+            : null;
 
-    if (options.body !== undefined) {
+    if (requestBody !== undefined && formData === null) {
         headers['Content-Type'] = 'application/json';
     }
 
@@ -120,9 +125,10 @@ export async function apiRequest<T>(
         method: options.method ?? 'GET',
         headers,
         body:
-            options.body !== undefined
-                ? JSON.stringify(options.body)
-                : undefined,
+            formData ??
+            (requestBody !== undefined
+                ? JSON.stringify(requestBody)
+                : undefined),
         credentials: 'omit',
     });
 

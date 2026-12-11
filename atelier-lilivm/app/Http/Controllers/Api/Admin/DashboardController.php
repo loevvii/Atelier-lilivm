@@ -37,9 +37,20 @@ class DashboardController extends Controller
         return response()->json([
             'totals' => [
                 'products' => Product::query()->count(),
+                'active_products' => Product::query()->where('is_active', true)->count(),
                 'categories' => Category::query()->count(),
                 'customers' => User::query()->where('role', User::ROLE_CUSTOMER)->count(),
                 'orders' => Order::query()->count(),
+                'pending_orders' => Order::query()->where('status', Order::STATUS_PENDING)->count(),
+                'low_stock_products' => Product::query()
+                    ->where('is_active', true)
+                    ->where('stock', '>', 0)
+                    ->where('stock', '<=', 5)
+                    ->count(),
+                'out_of_stock_products' => Product::query()
+                    ->where('is_active', true)
+                    ->where('stock', '<=', 0)
+                    ->count(),
                 'revenue' => number_format(
                     (float) Order::query()->where('status', Order::STATUS_DELIVERED)->sum('total'),
                     2,
