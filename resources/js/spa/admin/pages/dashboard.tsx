@@ -109,7 +109,7 @@ export default function AdminDashboardPage() {
                 description="A focused view of the atelier’s catalog, stock, and recent orders."
                 actions={
                     <div className="border border-atelier-border bg-atelier-surface px-5 py-3 text-right">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Delivered revenue
                         </p>
                         <p className="mt-1 text-xl font-medium text-atelier-ink">
@@ -139,10 +139,10 @@ export default function AdminDashboardPage() {
             </div>
 
             <div className="mt-8 grid gap-8 xl:grid-cols-[1.3fr_0.7fr]">
-                <section className="border border-atelier-border bg-atelier-surface">
+                <section className="min-w-0 border border-atelier-border bg-atelier-surface">
                     <div className="flex items-center justify-between border-b border-atelier-border px-5 py-4">
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Operations
                             </p>
                             <h2 className="mt-1 text-2xl font-medium tracking-[-0.03em]">
@@ -151,7 +151,7 @@ export default function AdminDashboardPage() {
                         </div>
                         <Link
                             to="/admin/orders"
-                            className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                            className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                         >
                             View all
                         </Link>
@@ -159,12 +159,14 @@ export default function AdminDashboardPage() {
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                            <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                 <tr>
                                     <th className="px-5 py-3">Order</th>
                                     <th className="px-5 py-3">Customer</th>
                                     <th className="px-5 py-3">Status</th>
-                                    <th className="px-5 py-3 text-right">Total</th>
+                                    <th className="px-5 py-3 text-right">
+                                        Total
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-atelier-border">
@@ -179,7 +181,9 @@ export default function AdminDashboardPage() {
                                                     {order.order_number}
                                                 </Link>
                                                 <p className="mt-1 text-[11px] text-atelier-muted">
-                                                    {formatDate(order.created_at)}
+                                                    {formatDate(
+                                                        order.created_at,
+                                                    )}
                                                 </p>
                                             </td>
                                             <td className="px-5 py-4">
@@ -210,10 +214,10 @@ export default function AdminDashboardPage() {
                     </div>
                 </section>
 
-                <section className="border border-atelier-border bg-atelier-surface">
+                <section className="min-w-0 border border-atelier-border bg-atelier-surface">
                     <div className="flex items-center justify-between border-b border-atelier-border px-5 py-4">
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Inventory watch
                             </p>
                             <h2 className="mt-1 text-2xl font-medium tracking-[-0.03em]">
@@ -222,7 +226,7 @@ export default function AdminDashboardPage() {
                         </div>
                         <Link
                             to="/admin/inventory"
-                            className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                            className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                         >
                             Inventory
                         </Link>

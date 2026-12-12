@@ -16,6 +16,7 @@
 .env
 .env.backup
 .env.production
+/resources/js/spa/.env
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

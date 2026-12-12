@@ -7,10 +7,7 @@ import { Link } from '@/spa/router';
 import { assetUrl } from '@/spa/services/api';
 import { getCategories, getProducts } from '@/spa/services/products';
 import type { ApiCategory, ApiProduct } from '@/spa/types';
-import {
-    preferredCategoryOrder,
-    storefrontContent,
-} from '@/data/storefront';
+import { preferredCategoryOrder, storefrontContent } from '@/data/storefront';
 import { useState } from 'react';
 
 export default function HomePage() {
@@ -83,7 +80,7 @@ export default function HomePage() {
             <section className="border-b border-atelier-border">
                 <Container className="grid gap-10 py-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-end lg:py-20">
                     <Reveal>
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             {storefrontContent.hero.eyebrow}
                         </p>
                         <h1 className="mt-4 max-w-xl text-5xl font-medium tracking-[-0.045em] text-atelier-ink sm:text-6xl">
@@ -114,10 +111,11 @@ export default function HomePage() {
                                 <img
                                     src={heroImage}
                                     alt={storefrontContent.hero.imageAlt}
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                                     Featured artwork
                                 </div>
                             )}
@@ -165,7 +163,7 @@ export default function HomePage() {
                                 to={`/shop?category=${category.slug}`}
                                 className="border border-atelier-border bg-atelier-bg p-6 transition-colors hover:border-atelier-ink"
                             >
-                                <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                                <p className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                                     {category.products_count ?? 0} pieces
                                 </p>
                                 <h3 className="mt-3 text-xl font-medium text-atelier-ink">
@@ -194,17 +192,19 @@ export default function HomePage() {
                                 <img
                                     src={profileImage}
                                     alt={storefrontContent.artist.imageAlt}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                                     Artist portrait placeholder
                                 </div>
                             )}
                         </div>
                     </Reveal>
                     <Reveal delay={100}>
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             {storefrontContent.artist.eyebrow}
                         </p>
                         <h2 className="mt-3 max-w-xl text-3xl font-medium tracking-[-0.03em] text-atelier-ink sm:text-4xl">

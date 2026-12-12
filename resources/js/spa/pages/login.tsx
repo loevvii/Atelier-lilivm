@@ -53,9 +53,7 @@ export default function LoginPage() {
 
         if (Object.keys(nextErrors).length > 0) {
             document
-                .getElementById(
-                    `auth-${Object.keys(nextErrors)[0] ?? 'email'}`,
-                )
+                .getElementById(`auth-${Object.keys(nextErrors)[0] ?? 'email'}`)
                 ?.focus();
 
             return;
@@ -101,7 +99,7 @@ export default function LoginPage() {
     return (
         <Container className="py-12 lg:py-20">
             <div className="mx-auto max-w-lg">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     Account
                 </p>
                 <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">

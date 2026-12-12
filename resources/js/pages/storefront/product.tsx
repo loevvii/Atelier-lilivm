@@ -20,10 +20,7 @@ type Props = {
 };
 
 export default function ProductDetails({ product, relatedProducts }: Props) {
-    const catalogProduct = useMemo(
-        () => toCatalogProduct(product),
-        [product],
-    );
+    const catalogProduct = useMemo(() => toCatalogProduct(product), [product]);
     const { addItem } = useTemporaryCart();
     const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
         catalogProduct.defaultVariantId,
@@ -93,7 +90,7 @@ export default function ProductDetails({ product, relatedProducts }: Props) {
             </Head>
 
             <Container className="py-8 lg:py-12">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-atelier-muted">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] tracking-[0.16em] text-atelier-muted uppercase">
                     <Link href="/shop" className="hover:text-atelier-ink">
                         Shop
                     </Link>
@@ -121,7 +118,7 @@ export default function ProductDetails({ product, relatedProducts }: Props) {
                     </Reveal>
 
                     <Reveal delay={100} className="lg:pt-6">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             {product.category?.name ??
                                 formatLabel(product.product_type)}
                         </p>
@@ -172,7 +169,9 @@ export default function ProductDetails({ product, relatedProducts }: Props) {
                                 disabled={isOutOfStock}
                                 onAdd={handleAddToCart}
                                 label={
-                                    isOutOfStock ? 'Out of stock' : 'Add to cart'
+                                    isOutOfStock
+                                        ? 'Out of stock'
+                                        : 'Add to cart'
                                 }
                             />
 

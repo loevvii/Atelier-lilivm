@@ -15,7 +15,7 @@ type ProductSortProps = {
 export function ProductSort({ value, onChange }: ProductSortProps) {
     return (
         <label className="flex items-center gap-3 text-sm">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+            <span className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                 Sort
             </span>
             <select

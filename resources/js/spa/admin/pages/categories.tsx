@@ -199,7 +199,7 @@ export default function AdminCategoriesPage() {
                 />
             ) : (
                 <div className="mt-6 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-                    <div>
+                    <div className="min-w-0">
                         {categories.length === 0 ? (
                             <AdminEmptyState
                                 title="No categories yet"
@@ -208,7 +208,7 @@ export default function AdminCategoriesPage() {
                         ) : (
                             <div className="overflow-x-auto border border-atelier-border bg-atelier-surface">
                                 <table className="w-full text-left text-sm">
-                                    <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                                    <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                         <tr>
                                             <th className="px-4 py-3">Name</th>
                                             <th className="px-4 py-3">Slug</th>
@@ -251,7 +251,7 @@ export default function AdminCategoriesPage() {
                                                                     category,
                                                                 )
                                                             }
-                                                            className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                                                            className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                                                         >
                                                             Edit
                                                         </button>
@@ -262,7 +262,7 @@ export default function AdminCategoriesPage() {
                                                                     category,
                                                                 )
                                                             }
-                                                            className="text-[10px] uppercase tracking-[0.14em] text-[#8a4b3a] hover:underline"
+                                                            className="text-[10px] tracking-[0.14em] text-[#8a4b3a] uppercase hover:underline"
                                                         >
                                                             Delete
                                                         </button>
@@ -276,16 +276,16 @@ export default function AdminCategoriesPage() {
                         )}
                     </div>
 
-                    <section className="border border-atelier-border bg-atelier-surface p-5">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                    <section className="min-w-0 border border-atelier-border bg-atelier-surface p-5">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             {editingSlug ? 'Edit collection' : 'New collection'}
                         </p>
                         <h2 className="mt-1 text-2xl font-medium tracking-[-0.03em]">
                             {editingSlug
-                                ? categories.find(
+                                ? (categories.find(
                                       (category) =>
                                           category.slug === editingSlug,
-                                  )?.name ?? 'Collection'
+                                  )?.name ?? 'Collection')
                                 : 'Add a category'}
                         </h2>
 

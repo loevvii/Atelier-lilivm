@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                         Atelier Lilivm Admin
                     </Link>
 
-                    <nav className="hidden items-center gap-4 text-xs uppercase tracking-[0.18em] lg:flex">
+                    <nav className="hidden items-center gap-4 text-xs tracking-[0.18em] uppercase lg:flex">
                         {navItems.map((item) => (
                             <Link
                                 key={item.href}
@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                         <SheetTitle className="font-serif text-2xl text-[#f6f1e8]">
                             Atelier Lilivm
                         </SheetTitle>
-                        <SheetDescription className="text-xs uppercase tracking-[0.2em] text-[#d9cfc0]">
+                        <SheetDescription className="text-xs tracking-[0.2em] text-[#d9cfc0] uppercase">
                             Admin menu
                         </SheetDescription>
                     </SheetHeader>
@@ -104,7 +104,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
                         <div className="my-3 border-t border-[#4a4238]" />
 
-                        <p className="px-4 py-2 text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                        <p className="px-4 py-2 text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                             {user?.name}
                         </p>
                     </nav>

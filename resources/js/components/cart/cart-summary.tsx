@@ -13,10 +13,7 @@ export function CartSummary({
     subtotal,
     hasUnavailableItems,
 }: CartSummaryProps) {
-    const itemCount = items.reduce(
-        (count, item) => count + item.quantity,
-        0,
-    );
+    const itemCount = items.reduce((count, item) => count + item.quantity, 0);
 
     return (
         <aside className="h-fit border border-atelier-border bg-atelier-surface p-6 lg:sticky lg:top-24">

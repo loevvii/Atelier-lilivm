@@ -54,9 +54,7 @@ export default function Register() {
             const firstField = Object.keys(nextErrors)[0];
 
             if (firstField) {
-                document
-                    .getElementById(`auth-${firstField}`)
-                    ?.focus();
+                document.getElementById(`auth-${firstField}`)?.focus();
             }
 
             return;
@@ -110,7 +108,7 @@ export default function Register() {
 
             <Container className="py-12 lg:py-20">
                 <div className="mx-auto max-w-lg">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Account
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -132,9 +130,7 @@ export default function Register() {
                                 id="auth-name"
                                 label="Full name"
                                 value={values.name}
-                                onChange={(value) =>
-                                    updateField('name', value)
-                                }
+                                onChange={(value) => updateField('name', value)}
                                 error={errors.name}
                                 required
                                 autoComplete="name"

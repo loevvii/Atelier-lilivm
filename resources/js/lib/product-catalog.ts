@@ -136,10 +136,7 @@ export function filterCatalogProducts(
 
     return products
         .filter((product) => {
-            if (
-                search !== '' &&
-                !product.name.toLowerCase().includes(search)
-            ) {
+            if (search !== '' && !product.name.toLowerCase().includes(search)) {
                 return false;
             }
 
@@ -154,10 +151,7 @@ export function filterCatalogProducts(
                 return false;
             }
 
-            if (
-                options.availability === 'out-of-stock' &&
-                product.stock > 0
-            ) {
+            if (options.availability === 'out-of-stock' && product.stock > 0) {
                 return false;
             }
 

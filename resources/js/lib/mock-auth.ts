@@ -40,19 +40,16 @@ function normalizeEmail(email: string): string {
 }
 
 function bytesToHex(bytes: Uint8Array): string {
-    return Array.from(bytes, (byte) =>
-        byte.toString(16).padStart(2, '0'),
-    ).join('');
+    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join(
+        '',
+    );
 }
 
 function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
     const bytes = new Uint8Array(new ArrayBuffer(hex.length / 2));
 
     for (let index = 0; index < bytes.length; index += 1) {
-        bytes[index] = Number.parseInt(
-            hex.slice(index * 2, index * 2 + 2),
-            16,
-        );
+        bytes[index] = Number.parseInt(hex.slice(index * 2, index * 2 + 2), 16);
     }
 
     return bytes;
@@ -169,7 +166,9 @@ function readAccounts(): MockAccountRecord[] {
 
         return parsed
             .map(normalizeAccount)
-            .filter((account): account is MockAccountRecord => account !== null);
+            .filter(
+                (account): account is MockAccountRecord => account !== null,
+            );
     } catch {
         return [];
     }
@@ -268,10 +267,7 @@ export async function register(
     const email = normalizeEmail(values.email);
 
     if (name.length < 2 || name.length > 100) {
-        return fail(
-            'Full name must be between 2 and 100 characters.',
-            'name',
-        );
+        return fail('Full name must be between 2 and 100 characters.', 'name');
     }
 
     if (!emailPattern.test(email)) {
@@ -279,19 +275,13 @@ export async function register(
     }
 
     if (values.password.length < 8) {
-        return fail(
-            'Password must be at least 8 characters.',
-            'password',
-        );
+        return fail('Password must be at least 8 characters.', 'password');
     }
 
     const accounts = readAccounts();
 
     if (accounts.some((account) => account.email === email)) {
-        return fail(
-            'An account with this email already exists.',
-            'email',
-        );
+        return fail('An account with this email already exists.', 'email');
     }
 
     let salt: string;
@@ -384,10 +374,7 @@ export async function updateProfile(
     const contactNumber = values.contactNumber.trim();
 
     if (name.length < 2 || name.length > 100) {
-        return fail(
-            'Full name must be between 2 and 100 characters.',
-            'name',
-        );
+        return fail('Full name must be between 2 and 100 characters.', 'name');
     }
 
     if (!emailPattern.test(email)) {
@@ -412,14 +399,10 @@ export async function updateProfile(
 
     if (
         accounts.some(
-            (account) =>
-                account.id !== customerId && account.email === email,
+            (account) => account.id !== customerId && account.email === email,
         )
     ) {
-        return fail(
-            'An account with this email already exists.',
-            'email',
-        );
+        return fail('An account with this email already exists.', 'email');
     }
 
     const updatedAccount: MockAccountRecord = {

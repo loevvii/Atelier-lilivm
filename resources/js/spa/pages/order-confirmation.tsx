@@ -100,7 +100,7 @@ export default function OrderConfirmationPage({
     return (
         <Container className="py-12 lg:py-16">
             <div className="mx-auto max-w-4xl">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     Order confirmation
                 </p>
                 <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -112,10 +112,7 @@ export default function OrderConfirmationPage({
                 </p>
 
                 <div className="mt-8">
-                    <OrderReceipt
-                        order={order}
-                        customerEmail={user?.email}
-                    />
+                    <OrderReceipt order={order} customerEmail={user?.email} />
                 </div>
 
                 <div className="mt-6 flex flex-wrap gap-4 text-sm">

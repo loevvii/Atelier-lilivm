@@ -17,18 +17,17 @@ export default function Collection({ category, products }: Props) {
             <section className="mx-auto max-w-6xl px-6 py-12">
                 <Link
                     href="/shop"
-                    className="text-xs uppercase tracking-[0.22em] text-[#a08f79] hover:text-[#2f2a24]"
+                    className="text-xs tracking-[0.22em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                 >
                     ← Back to shop
                 </Link>
 
-                <p className="mt-8 text-xs uppercase tracking-[0.3em] text-[#a08f79]">
+                <p className="mt-8 text-xs tracking-[0.3em] text-[#a08f79] uppercase">
                     Collection
                 </p>
                 <h1 className="mt-2 font-serif text-4xl">{category.name}</h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6f6558]">
-                    {category.description ??
-                        'Editable collection description.'}
+                    {category.description ?? 'Editable collection description.'}
                 </p>
 
                 <p className="mt-6 text-sm text-[#6f6558]">

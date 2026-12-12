@@ -6,10 +6,7 @@ import { AccountShell } from '@/components/account/account-shell';
 import { CheckoutField } from '@/components/checkout/checkout-field';
 import { useMockAuth } from '@/hooks/use-mock-auth';
 import { useRequireCustomer } from '@/hooks/use-require-customer';
-import {
-    validateProfileForm,
-    type ProfileErrors,
-} from '@/lib/auth-validation';
+import { validateProfileForm, type ProfileErrors } from '@/lib/auth-validation';
 import type { CustomerProfileValues } from '@/types';
 
 const emptyValues: CustomerProfileValues = {
@@ -21,8 +18,7 @@ const emptyValues: CustomerProfileValues = {
 export default function AccountDetails() {
     const { customer, isLoading } = useRequireCustomer();
     const { updateProfile } = useMockAuth();
-    const [values, setValues] =
-        useState<CustomerProfileValues>(emptyValues);
+    const [values, setValues] = useState<CustomerProfileValues>(emptyValues);
     const [errors, setErrors] = useState<ProfileErrors>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [saved, setSaved] = useState(false);
@@ -40,10 +36,7 @@ export default function AccountDetails() {
         });
     }, [customer]);
 
-    const updateField = (
-        field: keyof CustomerProfileValues,
-        value: string,
-    ) => {
+    const updateField = (field: keyof CustomerProfileValues, value: string) => {
         setValues((current) => ({ ...current, [field]: value }));
         setErrors((current) => {
             if (!current[field]) {
@@ -71,9 +64,7 @@ export default function AccountDetails() {
             const firstField = Object.keys(nextErrors)[0];
 
             if (firstField) {
-                document
-                    .getElementById(`account-${firstField}`)
-                    ?.focus();
+                document.getElementById(`account-${firstField}`)?.focus();
             }
 
             return;
@@ -117,7 +108,7 @@ export default function AccountDetails() {
             <Head title="Account details" />
             <AccountShell customer={customer}>
                 <div className="max-w-xl">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Account details
                     </p>
                     <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-atelier-ink sm:text-3xl">
@@ -138,9 +129,7 @@ export default function AccountDetails() {
                             id="account-name"
                             label="Full name"
                             value={values.name}
-                            onChange={(value) =>
-                                updateField('name', value)
-                            }
+                            onChange={(value) => updateField('name', value)}
                             error={errors.name}
                             required
                             autoComplete="name"
@@ -150,9 +139,7 @@ export default function AccountDetails() {
                             id="account-email"
                             label="Email address"
                             value={values.email}
-                            onChange={(value) =>
-                                updateField('email', value)
-                            }
+                            onChange={(value) => updateField('email', value)}
                             error={errors.email}
                             required
                             type="email"

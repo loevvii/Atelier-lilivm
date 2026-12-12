@@ -38,11 +38,7 @@ export type CatalogProduct = Product & {
 
 export type AvailabilityFilter = 'all' | 'in-stock' | 'out-of-stock';
 
-export type CatalogSort =
-    | 'featured'
-    | 'name-asc'
-    | 'price-asc'
-    | 'price-desc';
+export type CatalogSort = 'featured' | 'name-asc' | 'price-asc' | 'price-desc';
 
 export type PaginationLink = {
     url: string | null;

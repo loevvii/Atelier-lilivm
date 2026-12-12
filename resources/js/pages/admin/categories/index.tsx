@@ -61,15 +61,13 @@ export default function CategoriesIndex({ categories }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Catalog
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">Collections</h1>
                     <p className="mt-2 text-sm text-[#6f6558]">
                         {categories.length}{' '}
-                        {categories.length === 1
-                            ? 'collection'
-                            : 'collections'}
+                        {categories.length === 1 ? 'collection' : 'collections'}
                     </p>
                 </div>
                 <Link
@@ -101,7 +99,7 @@ export default function CategoriesIndex({ categories }: Props) {
                         <button
                             type="button"
                             onClick={cancelEditing}
-                            className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                            className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                         >
                             Cancel edit
                         </button>
@@ -132,10 +130,7 @@ export default function CategoriesIndex({ categories }: Props) {
                             rows={3}
                             value={form.data.description}
                             onChange={(event) =>
-                                form.setData(
-                                    'description',
-                                    event.target.value,
-                                )
+                                form.setData('description', event.target.value)
                             }
                             className={inputClass}
                         />
@@ -173,7 +168,7 @@ export default function CategoriesIndex({ categories }: Props) {
 
             <div className="mt-6 overflow-x-auto rounded-2xl border border-[#d9cfc0] bg-[#fffdf8]">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-[#efe6d8] text-[10px] uppercase tracking-[0.18em] text-[#7a6a55]">
+                    <thead className="bg-[#efe6d8] text-[10px] tracking-[0.18em] text-[#7a6a55] uppercase">
                         <tr>
                             <th className="px-4 py-3">Collection</th>
                             <th className="px-4 py-3">Slug</th>
@@ -198,7 +193,7 @@ export default function CategoriesIndex({ categories }: Props) {
                                         <div className="flex items-center justify-end gap-3">
                                             <Link
                                                 href={`/collections/${category.slug}`}
-                                                className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                                                className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                                             >
                                                 View
                                             </Link>
@@ -207,7 +202,7 @@ export default function CategoriesIndex({ categories }: Props) {
                                                 onClick={() =>
                                                     startEditing(category)
                                                 }
-                                                className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                                                className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                                             >
                                                 Edit
                                             </button>
@@ -223,7 +218,7 @@ export default function CategoriesIndex({ categories }: Props) {
                                                 trigger={
                                                     <button
                                                         type="button"
-                                                        className="text-xs uppercase tracking-[0.18em] text-[#8a4b3a] hover:underline"
+                                                        className="text-xs tracking-[0.18em] text-[#8a4b3a] uppercase hover:underline"
                                                     >
                                                         Delete
                                                     </button>

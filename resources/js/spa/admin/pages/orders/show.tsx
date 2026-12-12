@@ -10,10 +10,7 @@ import {
     adminInputClass,
 } from '@/spa/admin/components/admin-ui';
 import { nextOrderStatuses } from '@/spa/admin/types';
-import {
-    getAdminOrder,
-    updateAdminOrderStatus,
-} from '@/spa/services/admin';
+import { getAdminOrder, updateAdminOrderStatus } from '@/spa/services/admin';
 import { ApiError } from '@/spa/services/api';
 import type { ApiOrder } from '@/spa/types';
 
@@ -85,8 +82,7 @@ export default function AdminOrderShowPage({
         } catch (requestError) {
             const message =
                 requestError instanceof ApiError
-                    ? (requestError.errors.status?.[0] ??
-                      requestError.message)
+                    ? (requestError.errors.status?.[0] ?? requestError.message)
                     : requestError instanceof Error
                       ? requestError.message
                       : 'Unable to update the order status.';
@@ -141,19 +137,19 @@ export default function AdminOrderShowPage({
             <div className="mt-6 grid gap-6 xl:grid-cols-[0.75fr_1.25fr]">
                 <div className="space-y-6">
                     <section className="border border-atelier-border bg-atelier-surface p-5">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Customer
                         </p>
                         <p className="mt-2 font-medium">
                             {order.user?.name ?? 'Unknown customer'}
                         </p>
-                        <p className="mt-1 break-all text-sm text-atelier-muted">
+                        <p className="mt-1 text-sm break-all text-atelier-muted">
                             {order.user?.email}
                         </p>
                     </section>
 
                     <section className="border border-atelier-border bg-atelier-surface p-5">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Delivery address
                         </p>
                         <p className="mt-2 font-medium">
@@ -164,7 +160,7 @@ export default function AdminOrderShowPage({
                                 {order.shipping_phone}
                             </p>
                         ) : null}
-                        <p className="mt-3 whitespace-pre-line text-sm leading-6 text-atelier-muted">
+                        <p className="mt-3 text-sm leading-6 whitespace-pre-line text-atelier-muted">
                             {order.shipping_address}
                         </p>
                         {addressLines.length > 0 ? (
@@ -181,7 +177,7 @@ export default function AdminOrderShowPage({
 
                     <section className="border border-atelier-border bg-atelier-surface p-5">
                         <div className="flex items-center justify-between gap-3">
-                            <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Status
                             </p>
                             <AdminStatusBadge status={order.status} />
@@ -190,7 +186,7 @@ export default function AdminOrderShowPage({
                         {nextStatuses.length > 0 ? (
                             <div className="mt-4 space-y-3">
                                 <label className="block text-sm">
-                                    <span className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                                    <span className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                         Move to
                                     </span>
                                     <select
@@ -233,7 +229,7 @@ export default function AdminOrderShowPage({
 
                 <section className="border border-atelier-border bg-atelier-surface">
                     <div className="border-b border-atelier-border px-5 py-4">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Historical snapshots
                         </p>
                         <h2 className="mt-1 text-2xl font-medium tracking-[-0.03em]">
@@ -243,13 +239,15 @@ export default function AdminOrderShowPage({
 
                     <div className="overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                            <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                 <tr>
                                     <th className="px-5 py-3">Product</th>
                                     <th className="px-5 py-3 text-right">
                                         Unit price
                                     </th>
-                                    <th className="px-5 py-3 text-right">Qty</th>
+                                    <th className="px-5 py-3 text-right">
+                                        Qty
+                                    </th>
                                     <th className="px-5 py-3 text-right">
                                         Subtotal
                                     </th>

@@ -31,7 +31,7 @@ function FilterButton({
             onClick={onClick}
             aria-pressed={active}
             className={cn(
-                'whitespace-nowrap rounded-[2px] border px-3 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors',
+                'rounded-[2px] border px-3 py-2 text-[11px] tracking-[0.14em] whitespace-nowrap uppercase transition-colors',
                 active
                     ? 'border-atelier-ink bg-atelier-ink text-atelier-bg'
                     : 'border-atelier-border bg-atelier-bg text-atelier-muted hover:border-atelier-ink hover:text-atelier-ink',
@@ -52,7 +52,7 @@ export function ProductFilters({
     return (
         <div className="flex flex-col gap-5 border-y border-atelier-border py-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex flex-col gap-2">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                <span className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                     Collection
                 </span>
                 <div className="flex gap-2 overflow-x-auto pb-1">
@@ -75,7 +75,7 @@ export function ProductFilters({
             </div>
 
             <div className="flex flex-col gap-2">
-                <span className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                <span className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                     Availability
                 </span>
                 <div className="flex gap-2">
@@ -83,9 +83,7 @@ export function ProductFilters({
                         <FilterButton
                             key={option.value}
                             active={availability === option.value}
-                            onClick={() =>
-                                onAvailabilityChange(option.value)
-                            }
+                            onClick={() => onAvailabilityChange(option.value)}
                         >
                             {option.label}
                         </FilterButton>

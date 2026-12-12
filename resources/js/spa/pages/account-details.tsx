@@ -72,7 +72,9 @@ export default function AccountDetailsPage() {
 
         if (Object.keys(nextErrors).length > 0) {
             document
-                .getElementById(`account-${Object.keys(nextErrors)[0] ?? 'name'}`)
+                .getElementById(
+                    `account-${Object.keys(nextErrors)[0] ?? 'name'}`,
+                )
                 ?.focus();
 
             return;
@@ -88,13 +90,13 @@ export default function AccountDetailsPage() {
             if (saveError instanceof ApiError && saveError.status === 422) {
                 const next: ProfileErrors = {};
 
-                (Object.keys(saveError.errors) as Array<keyof ProfileValues>).forEach(
-                    (field) => {
-                        if (field in values) {
-                            next[field] = saveError.errors[field][0];
-                        }
-                    },
-                );
+                (
+                    Object.keys(saveError.errors) as Array<keyof ProfileValues>
+                ).forEach((field) => {
+                    if (field in values) {
+                        next[field] = saveError.errors[field][0];
+                    }
+                });
 
                 setErrors(next);
             } else {
@@ -112,7 +114,7 @@ export default function AccountDetailsPage() {
     return (
         <AccountLayout>
             <div className="max-w-xl">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     Account details
                 </p>
                 <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-atelier-ink sm:text-3xl">

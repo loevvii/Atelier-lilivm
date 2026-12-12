@@ -9,15 +9,8 @@ import { Pagination } from '@/spa/components/pagination';
 import { ProductGrid } from '@/spa/components/product-grid';
 import { useHashLocation } from '@/spa/router';
 import { getCategories, getProducts } from '@/spa/services/products';
-import type {
-    ApiCategory,
-    ApiProduct,
-    Paginated,
-} from '@/spa/types';
-import type {
-    AvailabilityFilter,
-    CatalogSort,
-} from '@/types';
+import type { ApiCategory, ApiProduct, Paginated } from '@/spa/types';
+import type { AvailabilityFilter, CatalogSort } from '@/types';
 import { preferredCategoryOrder } from '@/data/storefront';
 
 function useDebouncedValue<T>(value: T, delay = 300): T {
@@ -50,8 +43,7 @@ export default function ShopPage() {
     const queryCategory = query.get('category') ?? 'all';
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState(queryCategory);
-    const [availability, setAvailability] =
-        useState<AvailabilityFilter>('all');
+    const [availability, setAvailability] = useState<AvailabilityFilter>('all');
     const [sort, setSort] = useState<CatalogSort>('featured');
     const [page, setPage] = useState(1);
     const [categories, setCategories] = useState<ApiCategory[]>([]);
@@ -167,7 +159,7 @@ export default function ShopPage() {
         <>
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-20">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Shop
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -211,7 +203,7 @@ export default function ShopPage() {
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-atelier-ink"
+                                className="text-[11px] tracking-[0.14em] uppercase transition-colors hover:text-atelier-ink"
                             >
                                 Clear filters
                             </button>
@@ -224,8 +216,10 @@ export default function ShopPage() {
                                 <p>{error}</p>
                                 <button
                                     type="button"
-                                    onClick={() => setReloadKey((key) => key + 1)}
-                                    className="mt-3 border border-[#8a4b3a] px-3 py-1.5 text-[11px] uppercase tracking-[0.14em]"
+                                    onClick={() =>
+                                        setReloadKey((key) => key + 1)
+                                    }
+                                    className="mt-3 border border-[#8a4b3a] px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase"
                                 >
                                     Try again
                                 </button>

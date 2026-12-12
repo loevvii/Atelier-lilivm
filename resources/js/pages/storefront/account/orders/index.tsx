@@ -34,7 +34,7 @@ export default function AccountOrders() {
             <Head title="Order history" />
             <AccountShell customer={customer}>
                 <section>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Order history
                     </p>
                     <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-atelier-ink sm:text-3xl">

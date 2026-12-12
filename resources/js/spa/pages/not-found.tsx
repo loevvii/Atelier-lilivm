@@ -4,7 +4,7 @@ import { Link } from '@/spa/router';
 export default function NotFoundPage() {
     return (
         <Container className="flex min-h-[60vh] flex-col items-start justify-center py-16 lg:py-24">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+            <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                 404
             </p>
             <h1 className="mt-4 max-w-2xl text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">

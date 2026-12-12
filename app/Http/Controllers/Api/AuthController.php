@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\TransientToken;
 
 class AuthController extends Controller
 {
@@ -70,8 +72,12 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
+        /** @var PersonalAccessToken|TransientToken|null $token */
         $token = $this->authenticatedUser($request)->currentAccessToken();
-        $token->delete();
+
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json([
             'message' => 'Logged out.',

@@ -19,7 +19,7 @@ export function VariantSelector({
 
     return (
         <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+            <p className="text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                 Options
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

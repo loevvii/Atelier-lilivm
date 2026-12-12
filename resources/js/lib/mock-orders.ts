@@ -27,9 +27,7 @@ function normalizeStatus(value: unknown): MockOrderStatus | null {
         : null;
 }
 
-function normalizeCheckoutCustomer(
-    value: unknown,
-): CheckoutCustomer | null {
+function normalizeCheckoutCustomer(value: unknown): CheckoutCustomer | null {
     if (typeof value !== 'object' || value === null) {
         return null;
     }
@@ -143,9 +141,8 @@ export function readMockOrders(): MockOrder[] {
 
 export function getMockOrder(orderNumber: string): MockOrder | null {
     return (
-        readMockOrders().find(
-            (order) => order.orderNumber === orderNumber,
-        ) ?? null
+        readMockOrders().find((order) => order.orderNumber === orderNumber) ??
+        null
     );
 }
 
@@ -161,7 +158,9 @@ function saveMockOrder(order: MockOrder): boolean {
 
         window.localStorage.setItem(
             MOCK_ORDERS_STORAGE_KEY,
-            JSON.stringify([order, ...existingOrders].slice(0, MAX_STORED_ORDERS)),
+            JSON.stringify(
+                [order, ...existingOrders].slice(0, MAX_STORED_ORDERS),
+            ),
         );
 
         return true;

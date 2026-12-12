@@ -16,10 +16,11 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
                     <img
                         src={activeImage}
                         alt={alt}
+                        decoding="async"
                         className="h-full w-full object-cover"
                     />
                 ) : (
-                    <div className="flex h-full items-center justify-center px-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                    <div className="flex h-full items-center justify-center px-8 text-center text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                         Artwork image coming soon
                     </div>
                 )}
@@ -43,6 +44,8 @@ export function ProductGallery({ images, alt }: ProductGalleryProps) {
                             <img
                                 src={image}
                                 alt=""
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                             />
                         </button>

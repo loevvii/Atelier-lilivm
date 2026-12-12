@@ -10,10 +10,7 @@ import {
     AdminStatusBadge,
     adminInputClass,
 } from '@/spa/admin/components/admin-ui';
-import {
-    ORDER_STATUSES,
-    type AdminOrderQuery,
-} from '@/spa/admin/types';
+import { ORDER_STATUSES, type AdminOrderQuery } from '@/spa/admin/types';
 import { getAdminOrders } from '@/spa/services/admin';
 import type { ApiOrder, Paginated } from '@/spa/types';
 
@@ -181,13 +178,17 @@ export default function AdminOrdersPage() {
                 <>
                     <div className="mt-6 overflow-x-auto border border-atelier-border bg-atelier-surface">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                            <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                 <tr>
                                     <th className="px-4 py-3">Order</th>
                                     <th className="px-4 py-3">Customer</th>
                                     <th className="px-4 py-3">Placed</th>
-                                    <th className="px-4 py-3 text-right">Items</th>
-                                    <th className="px-4 py-3 text-right">Total</th>
+                                    <th className="px-4 py-3 text-right">
+                                        Items
+                                    </th>
+                                    <th className="px-4 py-3 text-right">
+                                        Total
+                                    </th>
                                     <th className="px-4 py-3">Status</th>
                                     <th className="px-4 py-3 text-right">
                                         Actions
@@ -227,7 +228,7 @@ export default function AdminOrdersPage() {
                                         <td className="px-4 py-4 text-right">
                                             <Link
                                                 to={`/admin/orders/${order.order_number}`}
-                                                className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                                                className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                                             >
                                                 View
                                             </Link>

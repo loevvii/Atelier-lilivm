@@ -12,9 +12,7 @@ import type { CheckoutPayload } from '@/spa/types';
 import { formatPrice } from '@/lib/format';
 import { toast } from 'sonner';
 
-type CheckoutErrors = Partial<
-    Record<keyof CheckoutPayload | 'form', string>
->;
+type CheckoutErrors = Partial<Record<keyof CheckoutPayload | 'form', string>>;
 
 function initialValues(
     name: string,
@@ -96,10 +94,7 @@ export default function CheckoutPage() {
         );
     }
 
-    const updateField = (
-        field: keyof CheckoutPayload,
-        value: string,
-    ) => {
+    const updateField = (field: keyof CheckoutPayload, value: string) => {
         setValues((current) => ({ ...current, [field]: value }));
         setErrors((current) => {
             if (!current[field]) {
@@ -125,9 +120,7 @@ export default function CheckoutPage() {
             const firstField = Object.keys(nextErrors)[0];
 
             if (firstField) {
-                document
-                    .getElementById(`checkout-${firstField}`)
-                    ?.focus();
+                document.getElementById(`checkout-${firstField}`)?.focus();
             }
 
             return;
@@ -151,13 +144,15 @@ export default function CheckoutPage() {
             if (submitError instanceof ApiError && submitError.status === 422) {
                 const next: CheckoutErrors = {};
 
-                (Object.keys(submitError.errors) as Array<keyof CheckoutPayload>).forEach(
-                    (field) => {
-                        if (field in values) {
-                            next[field] = submitError.errors[field][0];
-                        }
-                    },
-                );
+                (
+                    Object.keys(submitError.errors) as Array<
+                        keyof CheckoutPayload
+                    >
+                ).forEach((field) => {
+                    if (field in values) {
+                        next[field] = submitError.errors[field][0];
+                    }
+                });
 
                 setErrors(next);
             } else {
@@ -176,7 +171,7 @@ export default function CheckoutPage() {
         <>
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-16">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Checkout
                     </p>
                     <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -185,7 +180,7 @@ export default function CheckoutPage() {
                         </h1>
                         <Link
                             to="/cart"
-                            className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                            className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                         >
                             Back to cart
                         </Link>
@@ -308,7 +303,9 @@ export default function CheckoutPage() {
                                     <CheckoutField
                                         id="checkout-delivery_instructions"
                                         label="Additional delivery instructions (optional)"
-                                        value={values.delivery_instructions ?? ''}
+                                        value={
+                                            values.delivery_instructions ?? ''
+                                        }
                                         onChange={(value) =>
                                             updateField(
                                                 'delivery_instructions',
@@ -365,7 +362,7 @@ export default function CheckoutPage() {
                                 {cart.items.map((item) => (
                                     <div key={item.id} className="flex gap-3">
                                         <div className="min-w-0 flex-1">
-                                            <p className="text-sm font-medium leading-5 text-atelier-ink">
+                                            <p className="text-sm leading-5 font-medium text-atelier-ink">
                                                 {item.product.name}
                                             </p>
                                             {item.variant ? (
@@ -387,13 +384,17 @@ export default function CheckoutPage() {
 
                             <dl className="mt-6 space-y-3 border-t border-atelier-border pt-4 text-sm">
                                 <div className="flex items-start justify-between gap-4">
-                                    <dt className="text-atelier-muted">Subtotal</dt>
+                                    <dt className="text-atelier-muted">
+                                        Subtotal
+                                    </dt>
                                     <dd className="text-atelier-ink">
                                         {formatPrice(cart.total)}
                                     </dd>
                                 </div>
                                 <div className="flex items-start justify-between gap-4">
-                                    <dt className="text-atelier-muted">Shipping</dt>
+                                    <dt className="text-atelier-muted">
+                                        Shipping
+                                    </dt>
                                     <dd className="max-w-40 text-right text-xs leading-5 text-atelier-muted">
                                         Arranged separately
                                     </dd>
@@ -409,8 +410,8 @@ export default function CheckoutPage() {
                             </dl>
 
                             <p className="mt-3 text-xs leading-5 text-atelier-muted">
-                                Shipping is not included. Delivery will be arranged
-                                separately after your order is placed.
+                                Shipping is not included. Delivery will be
+                                arranged separately after your order is placed.
                             </p>
                         </aside>
                     </div>

@@ -22,7 +22,7 @@ export function AdminPageHeader({
     return (
         <div className="flex flex-wrap items-end justify-between gap-5 border-b border-atelier-border pb-6">
             <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     {eyebrow}
                 </p>
                 <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-4xl">
@@ -65,7 +65,7 @@ export function AdminStatCard({
         >
             <p
                 className={cn(
-                    'text-[10px] uppercase tracking-[0.16em]',
+                    'text-[10px] tracking-[0.16em] uppercase',
                     accent ? 'text-atelier-border' : 'text-atelier-muted',
                 )}
             >
@@ -105,7 +105,7 @@ export function AdminStatusBadge({ status }: { status: string }) {
     return (
         <span
             className={cn(
-                'inline-flex border px-2.5 py-1 text-[10px] uppercase tracking-[0.12em]',
+                'inline-flex border px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase',
                 statusStyles[status] ??
                     'border-atelier-border bg-atelier-bg text-atelier-muted',
             )}
@@ -129,7 +129,7 @@ export function AdminErrorState({
                 <button
                     type="button"
                     onClick={onRetry}
-                    className="mt-3 rounded-[2px] border border-[#8a4b3a] px-3 py-2 text-[10px] uppercase tracking-[0.14em]"
+                    className="mt-3 rounded-[2px] border border-[#8a4b3a] px-3 py-2 text-[10px] tracking-[0.14em] uppercase"
                 >
                     Try again
                 </button>

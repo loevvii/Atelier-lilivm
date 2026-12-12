@@ -7,7 +7,10 @@ import { Link, getSafeRedirect, navigate, useHashLocation } from '@/spa/router';
 import { ApiError } from '@/spa/services/api';
 
 type RegisterErrors = Partial<
-    Record<'name' | 'email' | 'password' | 'password_confirmation' | 'form', string>
+    Record<
+        'name' | 'email' | 'password' | 'password_confirmation' | 'form',
+        string
+    >
 >;
 
 export default function RegisterPage() {
@@ -62,9 +65,7 @@ export default function RegisterPage() {
 
         if (Object.keys(nextErrors).length > 0) {
             document
-                .getElementById(
-                    `auth-${Object.keys(nextErrors)[0] ?? 'name'}`,
-                )
+                .getElementById(`auth-${Object.keys(nextErrors)[0] ?? 'name'}`)
                 ?.focus();
 
             return;
@@ -120,7 +121,7 @@ export default function RegisterPage() {
     return (
         <Container className="py-12 lg:py-20">
             <div className="mx-auto max-w-lg">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     Account
                 </p>
                 <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -197,9 +198,7 @@ export default function RegisterPage() {
                         disabled={isSubmitting}
                         className="mt-6 w-full rounded-[2px] border border-atelier-ink bg-atelier-ink px-6 py-3 text-sm text-atelier-bg transition-colors hover:bg-atelier-bg hover:text-atelier-ink disabled:cursor-not-allowed disabled:border-atelier-border disabled:bg-atelier-surface disabled:text-atelier-muted"
                     >
-                        {isSubmitting
-                            ? 'Creating account…'
-                            : 'Create account'}
+                        {isSubmitting ? 'Creating account…' : 'Create account'}
                     </button>
 
                     <p className="mt-6 text-sm text-atelier-muted">

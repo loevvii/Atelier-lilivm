@@ -4,10 +4,7 @@ import type {
     Paginated,
     ProductQuery,
 } from '@/spa/types';
-import {
-    apiRequest,
-    buildQuery,
-} from '@/spa/services/api';
+import { apiRequest, buildQuery } from '@/spa/services/api';
 
 export async function getProducts(
     params: ProductQuery = {},

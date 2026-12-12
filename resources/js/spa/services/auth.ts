@@ -1,9 +1,10 @@
-import type { ApiUser, AuthResponse, ProfileValues, RegisterValues } from '@/spa/types';
-import {
-    apiRequest,
-    clearToken,
-    setToken,
-} from '@/spa/services/api';
+import type {
+    ApiUser,
+    AuthResponse,
+    ProfileValues,
+    RegisterValues,
+} from '@/spa/types';
+import { apiRequest, clearToken, setToken } from '@/spa/services/api';
 
 export async function loginRequest(
     email: string,

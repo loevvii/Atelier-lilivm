@@ -13,10 +13,7 @@ export type RegistrationFormValues = RegistrationValues & {
 };
 
 export type RegistrationErrors = Partial<
-    Record<
-        'name' | 'email' | 'password' | 'confirmPassword' | 'form',
-        string
-    >
+    Record<'name' | 'email' | 'password' | 'confirmPassword' | 'form', string>
 >;
 
 export type ProfileErrors = Partial<

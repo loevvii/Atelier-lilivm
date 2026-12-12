@@ -26,13 +26,13 @@ export default function Dashboard({
 
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Atelier operations
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">Dashboard</h1>
                 </div>
                 <div className="rounded-xl bg-[#2f2a24] px-5 py-3 text-right text-[#f6f1e8]">
-                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#d9cfc0]">
+                    <p className="text-[10px] tracking-[0.2em] text-[#d9cfc0] uppercase">
                         Delivered revenue
                     </p>
                     <p className="mt-1 text-xl">
@@ -47,12 +47,10 @@ export default function Dashboard({
                         key={stat.label}
                         className="rounded-2xl border border-[#d9cfc0] bg-[#fffdf8] p-5"
                     >
-                        <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                        <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                             {stat.label}
                         </p>
-                        <p className="mt-2 font-serif text-3xl">
-                            {stat.value}
-                        </p>
+                        <p className="mt-2 font-serif text-3xl">{stat.value}</p>
                     </div>
                 ))}
             </div>
@@ -63,14 +61,14 @@ export default function Dashboard({
                         <h2 className="font-serif text-2xl">Recent orders</h2>
                         <Link
                             href="/admin/orders"
-                            className="text-xs uppercase tracking-[0.18em] text-[#a08f79]"
+                            className="text-xs tracking-[0.18em] text-[#a08f79] uppercase"
                         >
                             View all
                         </Link>
                     </div>
                     <div className="mt-4 overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <thead className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 <tr>
                                     <th className="pb-2">Order</th>
                                     <th className="pb-2">Customer</th>
@@ -90,7 +88,9 @@ export default function Dashboard({
                                                     {order.order_number}
                                                 </Link>
                                                 <p className="text-xs text-[#8a7f70]">
-                                                    {formatDate(order.created_at)}
+                                                    {formatDate(
+                                                        order.created_at,
+                                                    )}
                                                 </p>
                                             </td>
                                             <td className="py-3">
@@ -124,7 +124,7 @@ export default function Dashboard({
                         <h2 className="font-serif text-2xl">Low stock</h2>
                         <Link
                             href="/admin/inventory"
-                            className="text-xs uppercase tracking-[0.18em] text-[#a08f79]"
+                            className="text-xs tracking-[0.18em] text-[#a08f79] uppercase"
                         >
                             Inventory
                         </Link>

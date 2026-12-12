@@ -25,7 +25,7 @@ export default function OrderConfirmation() {
 
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-16">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Order confirmation
                     </p>
                     <h1 className="mt-3 max-w-2xl text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">

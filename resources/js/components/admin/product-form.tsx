@@ -1,10 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
-import {
-    useEffect,
-    useState,
-    type ChangeEvent,
-    type FormEvent,
-} from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { Category, Product } from '@/types';
 
 type ProductFormData = {
@@ -107,10 +102,7 @@ export function ProductForm({
                         <select
                             value={form.data.category_id}
                             onChange={(event) =>
-                                form.setData(
-                                    'category_id',
-                                    event.target.value,
-                                )
+                                form.setData('category_id', event.target.value)
                             }
                             className={inputClass}
                         >
@@ -133,10 +125,7 @@ export function ProductForm({
                         <select
                             value={form.data.product_type}
                             onChange={(event) =>
-                                form.setData(
-                                    'product_type',
-                                    event.target.value,
-                                )
+                                form.setData('product_type', event.target.value)
                             }
                             className={inputClass}
                         >
@@ -196,10 +185,7 @@ export function ProductForm({
                             rows={5}
                             value={form.data.description}
                             onChange={(event) =>
-                                form.setData(
-                                    'description',
-                                    event.target.value,
-                                )
+                                form.setData('description', event.target.value)
                             }
                             placeholder="Materials, dimensions, and care details"
                             className={inputClass}
@@ -216,10 +202,7 @@ export function ProductForm({
                             type="checkbox"
                             checked={form.data.is_active}
                             onChange={(event) =>
-                                form.setData(
-                                    'is_active',
-                                    event.target.checked,
-                                )
+                                form.setData('is_active', event.target.checked)
                             }
                             className="h-4 w-4"
                         />
@@ -279,7 +262,7 @@ export function ProductForm({
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <div className="flex h-full items-center justify-center px-6 text-center text-xs uppercase tracking-[0.18em] text-[#a08f79]">
+                        <div className="flex h-full items-center justify-center px-6 text-center text-xs tracking-[0.18em] text-[#a08f79] uppercase">
                             No image selected
                         </div>
                     )}

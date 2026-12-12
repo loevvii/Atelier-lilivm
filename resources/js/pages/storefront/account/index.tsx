@@ -37,7 +37,7 @@ export default function AccountOverview() {
             <Head title="Account" />
             <AccountShell customer={customer}>
                 <section>
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Overview
                     </p>
                     <h2 className="mt-3 text-2xl font-medium tracking-[-0.02em] text-atelier-ink sm:text-3xl">
@@ -53,7 +53,7 @@ export default function AccountOverview() {
                 <section className="mt-10">
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                            <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                                 Recent orders
                             </p>
                             <h2 className="mt-2 text-xl font-medium text-atelier-ink">
@@ -63,7 +63,7 @@ export default function AccountOverview() {
                         {orders.length > 0 ? (
                             <Link
                                 href="/account/orders"
-                                className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                                className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                             >
                                 View all orders
                             </Link>
@@ -93,7 +93,7 @@ export default function AccountOverview() {
                 <section className="mt-10 border-t border-atelier-border pt-6">
                     <div className="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                            <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                                 Account information
                             </p>
                             <h2 className="mt-2 text-xl font-medium text-atelier-ink">
@@ -102,7 +102,7 @@ export default function AccountOverview() {
                         </div>
                         <Link
                             href="/account/details"
-                            className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                            className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                         >
                             Edit details
                         </Link>
@@ -110,7 +110,7 @@ export default function AccountOverview() {
 
                     <dl className="mt-4 grid gap-4 sm:grid-cols-3">
                         <div>
-                            <dt className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <dt className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Name
                             </dt>
                             <dd className="mt-1 text-sm text-atelier-ink">
@@ -118,15 +118,15 @@ export default function AccountOverview() {
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <dt className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Email
                             </dt>
-                            <dd className="mt-1 break-all text-sm text-atelier-ink">
+                            <dd className="mt-1 text-sm break-all text-atelier-ink">
                                 {customer.email}
                             </dd>
                         </div>
                         <div>
-                            <dt className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                            <dt className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                 Contact number
                             </dt>
                             <dd className="mt-1 text-sm text-atelier-ink">

@@ -29,7 +29,7 @@ export function CartItemRow({
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-2 p-3 text-center">
                         <span className="h-8 w-8 border border-atelier-border" />
-                        <span className="text-[9px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <span className="text-[9px] tracking-[0.16em] text-atelier-muted uppercase">
                             Image coming soon
                         </span>
                     </div>
@@ -41,7 +41,7 @@ export function CartItemRow({
                     <div className="min-w-0">
                         <Link
                             href={`/shop/${item.productSlug}`}
-                            className="text-sm font-medium leading-5 text-atelier-ink hover:underline"
+                            className="text-sm leading-5 font-medium text-atelier-ink hover:underline"
                         >
                             {item.productName}
                         </Link>
@@ -55,7 +55,7 @@ export function CartItemRow({
                         </p>
                     </div>
                     <div className="text-right">
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Subtotal
                         </p>
                         <p className="mt-1 text-sm text-atelier-ink">
@@ -81,7 +81,7 @@ export function CartItemRow({
                     <button
                         type="button"
                         onClick={onRemove}
-                        className="inline-flex items-center gap-2 pb-2 text-[10px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                        className="inline-flex items-center gap-2 pb-2 text-[10px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                         aria-label={`Remove ${item.productName} from cart`}
                     >
                         <Trash2 className="h-3.5 w-3.5" />

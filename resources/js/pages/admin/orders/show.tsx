@@ -15,7 +15,7 @@ export default function OrderShow({ order }: Props) {
 
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Order details
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">
@@ -36,7 +36,7 @@ export default function OrderShow({ order }: Props) {
             <div className="mt-8 grid gap-6 lg:grid-cols-[0.7fr_1.3fr]">
                 <section className="space-y-5 rounded-2xl border border-[#d9cfc0] bg-[#fffdf8] p-5 text-sm">
                     <div>
-                        <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                        <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                             Status
                         </p>
                         <p className="mt-2 inline-block rounded-full bg-[#efe6d8] px-3 py-1 text-[#7a6a55]">
@@ -44,7 +44,7 @@ export default function OrderShow({ order }: Props) {
                         </p>
                     </div>
                     <div>
-                        <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                        <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                             Customer
                         </p>
                         <p className="mt-1 font-medium">
@@ -53,7 +53,7 @@ export default function OrderShow({ order }: Props) {
                         <p className="text-[#6f6558]">{order.user?.email}</p>
                     </div>
                     <div>
-                        <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                        <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                             Shipping address
                         </p>
                         <p className="mt-1 whitespace-pre-line text-[#6f6558]">
@@ -66,12 +66,16 @@ export default function OrderShow({ order }: Props) {
                     <h2 className="font-serif text-2xl">Items</h2>
                     <div className="mt-4 overflow-x-auto">
                         <table className="w-full text-left text-sm">
-                            <thead className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <thead className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 <tr>
                                     <th className="pb-2">Product</th>
-                                    <th className="pb-2 text-right">Unit price</th>
+                                    <th className="pb-2 text-right">
+                                        Unit price
+                                    </th>
                                     <th className="pb-2 text-right">Qty</th>
-                                    <th className="pb-2 text-right">Subtotal</th>
+                                    <th className="pb-2 text-right">
+                                        Subtotal
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-[#eee5d8]">

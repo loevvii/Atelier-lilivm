@@ -5,6 +5,8 @@ use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Laravel\Sanctum\Http\Middleware\AuthenticateSession;
 use Laravel\Sanctum\Sanctum;
 
+$expiration = env('SANCTUM_EXPIRATION');
+
 return [
 
     /*
@@ -50,7 +52,7 @@ return [
     |
     */
 
-    'expiration' => null,
+    'expiration' => $expiration !== null ? (int) $expiration : null,
 
     /*
     |--------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
-import { formatLabel, formatPrice } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
 import { Link } from '@/spa/router';
 import { Pagination } from '@/spa/components/pagination';
 import {
@@ -18,11 +18,7 @@ import {
     getAdminCategories,
     getAdminProducts,
 } from '@/spa/services/admin';
-import type {
-    ApiCategory,
-    ApiProduct,
-    Paginated,
-} from '@/spa/types';
+import type { ApiCategory, ApiProduct, Paginated } from '@/spa/types';
 
 type SortOption = NonNullable<AdminProductFilters['sort']>;
 
@@ -301,14 +297,20 @@ export default function AdminProductsPage() {
                 <>
                     <div className="mt-6 overflow-x-auto border border-atelier-border bg-atelier-surface">
                         <table className="w-full text-left text-sm">
-                            <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                            <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                                 <tr>
                                     <th className="px-4 py-3">Product</th>
                                     <th className="px-4 py-3">Category</th>
-                                    <th className="px-4 py-3 text-right">Price</th>
-                                    <th className="px-4 py-3 text-right">Stock</th>
+                                    <th className="px-4 py-3 text-right">
+                                        Price
+                                    </th>
+                                    <th className="px-4 py-3 text-right">
+                                        Stock
+                                    </th>
                                     <th className="px-4 py-3">Status</th>
-                                    <th className="px-4 py-3 text-right">Actions</th>
+                                    <th className="px-4 py-3 text-right">
+                                        Actions
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-atelier-border">
@@ -319,12 +321,14 @@ export default function AdminProductsPage() {
                                                 <div className="h-12 w-12 shrink-0 overflow-hidden border border-atelier-border bg-atelier-bg">
                                                     {product.image_url ? (
                                                         <img
-                                                            src={product.image_url}
+                                                            src={
+                                                                product.image_url
+                                                            }
                                                             alt={product.name}
                                                             className="h-full w-full object-cover"
                                                         />
                                                     ) : (
-                                                        <span className="flex h-full items-center justify-center px-1 text-center text-[8px] uppercase text-atelier-muted">
+                                                        <span className="flex h-full items-center justify-center px-1 text-center text-[8px] text-atelier-muted uppercase">
                                                             No image
                                                         </span>
                                                     )}
@@ -364,7 +368,7 @@ export default function AdminProductsPage() {
                                                     }
                                                 />
                                                 {product.is_featured ? (
-                                                    <span className="text-[10px] uppercase tracking-[0.12em] text-atelier-muted">
+                                                    <span className="text-[10px] tracking-[0.12em] text-atelier-muted uppercase">
                                                         Featured
                                                     </span>
                                                 ) : null}
@@ -374,16 +378,18 @@ export default function AdminProductsPage() {
                                             <div className="flex items-center justify-end gap-3">
                                                 <Link
                                                     to={`/admin/products/${product.slug}/edit`}
-                                                    className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                                                    className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                                                 >
                                                     Edit
                                                 </Link>
                                                 <button
                                                     type="button"
                                                     onClick={() =>
-                                                        setPendingDelete(product)
+                                                        setPendingDelete(
+                                                            product,
+                                                        )
                                                     }
-                                                    className="text-[10px] uppercase tracking-[0.14em] text-[#8a4b3a] hover:underline"
+                                                    className="text-[10px] tracking-[0.14em] text-[#8a4b3a] uppercase hover:underline"
                                                 >
                                                     Delete
                                                 </button>

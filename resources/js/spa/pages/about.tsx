@@ -11,7 +11,7 @@ export default function AboutPage() {
         <>
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-20">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         About
                     </p>
                     <h1 className="mt-3 max-w-3xl text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -31,10 +31,12 @@ export default function AboutPage() {
                                 <img
                                     src={image}
                                     alt={storefrontContent.artist.imageAlt}
+                                    loading="lazy"
+                                    decoding="async"
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                                <div className="flex h-full items-center justify-center px-8 text-center text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                                     Artist portrait placeholder
                                 </div>
                             )}
@@ -44,14 +46,14 @@ export default function AboutPage() {
                         <p className="text-sm leading-7 text-atelier-muted">
                             This page is intentionally written as editable
                             placeholder copy. It describes the atelier, the
-                            artwork, and the commission process without inventing
-                            a real artist biography.
+                            artwork, and the commission process without
+                            inventing a real artist biography.
                         </p>
                         <p className="mt-4 text-sm leading-7 text-atelier-muted">
                             The storefront is a portfolio demonstration. Product
-                            data, categories, variants, prices, stock, carts, and
-                            orders are served by the Laravel API and stored in
-                            PostgreSQL.
+                            data, categories, variants, prices, stock, carts,
+                            and orders are served by the Laravel API and stored
+                            in PostgreSQL.
                         </p>
                         <Link
                             to="/shop"

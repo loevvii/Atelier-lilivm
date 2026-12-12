@@ -13,7 +13,7 @@ export default function CreateProduct({ categories }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Catalog
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">Create product</h1>

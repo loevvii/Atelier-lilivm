@@ -27,7 +27,7 @@ export function SectionHeading({
         >
             <div>
                 {eyebrow ? (
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         {eyebrow}
                     </p>
                 ) : null}
@@ -42,7 +42,7 @@ export function SectionHeading({
                     className="group inline-flex items-center gap-2 text-sm text-atelier-muted transition-colors hover:text-atelier-ink"
                 >
                     {action.label}
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
             ) : null}
         </div>

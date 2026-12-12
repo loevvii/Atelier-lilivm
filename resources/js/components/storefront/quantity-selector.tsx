@@ -27,10 +27,7 @@ export function QuantitySelector({
             return value;
         }
 
-        return Math.min(
-            Math.max(Math.trunc(parsed), 1),
-            effectiveMax,
-        );
+        return Math.min(Math.max(Math.trunc(parsed), 1), effectiveMax);
     };
 
     const commitDraft = () => {
@@ -42,7 +39,7 @@ export function QuantitySelector({
 
     return (
         <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+            <p className="text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                 Quantity
             </p>
             <div className="mt-3 inline-flex items-center border border-atelier-border">
@@ -81,9 +78,7 @@ export function QuantitySelector({
                 <button
                     type="button"
                     onClick={() =>
-                        onChange(
-                            Math.min(effectiveMax, currentValue() + 1),
-                        )
+                        onChange(Math.min(effectiveMax, currentValue() + 1))
                     }
                     disabled={disabled || value >= effectiveMax}
                     aria-label="Increase quantity"

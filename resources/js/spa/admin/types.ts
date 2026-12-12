@@ -74,7 +74,10 @@ export const ORDER_STATUSES = [
 
 export type AdminOrderStatus = (typeof ORDER_STATUSES)[number];
 
-export const ORDER_STATUS_TRANSITIONS: Record<AdminOrderStatus, AdminOrderStatus[]> = {
+export const ORDER_STATUS_TRANSITIONS: Record<
+    AdminOrderStatus,
+    AdminOrderStatus[]
+> = {
     pending: ['processing', 'cancelled'],
     processing: ['shipped', 'cancelled'],
     shipped: ['delivered'],

@@ -13,10 +13,7 @@ type Props = {
 
 export default function AccountOrderDetails({ orderNumber }: Props) {
     const { customer, isLoading } = useRequireCustomer();
-    const order = useMemo(
-        () => getMockOrder(orderNumber),
-        [orderNumber],
-    );
+    const order = useMemo(() => getMockOrder(orderNumber), [orderNumber]);
 
     if (isLoading || !customer) {
         return (
@@ -52,7 +49,7 @@ export default function AccountOrderDetails({ orderNumber }: Props) {
                 <div>
                     <Link
                         href="/account/orders"
-                        className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                        className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                     >
                         Back to order history
                     </Link>

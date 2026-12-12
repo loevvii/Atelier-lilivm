@@ -10,7 +10,7 @@ const jsDir = path.resolve(spaDir, '..');
 
 export default defineConfig({
     root: spaDir,
-    envDir: projectDir,
+    envDir: spaDir,
     base: './',
     plugins: [react(), tailwindcss()],
     resolve: {

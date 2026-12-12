@@ -4,10 +4,7 @@ import type { CartItem } from '@/types';
 
 export function CheckoutOrderSummary({ items }: { items: CartItem[] }) {
     const subtotal = calculateCartSubtotal(items);
-    const itemCount = items.reduce(
-        (count, item) => count + item.quantity,
-        0,
-    );
+    const itemCount = items.reduce((count, item) => count + item.quantity, 0);
 
     return (
         <aside className="h-fit border border-atelier-border bg-atelier-surface p-6 lg:sticky lg:top-24">
@@ -31,13 +28,13 @@ export function CheckoutOrderSummary({ items }: { items: CartItem[] }) {
                                     className="h-full w-full object-cover"
                                 />
                             ) : (
-                                <div className="flex h-full items-center justify-center p-1 text-center text-[8px] uppercase tracking-[0.12em] text-atelier-muted">
+                                <div className="flex h-full items-center justify-center p-1 text-center text-[8px] tracking-[0.12em] text-atelier-muted uppercase">
                                     Image soon
                                 </div>
                             )}
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium leading-5 text-atelier-ink">
+                            <p className="text-sm leading-5 font-medium text-atelier-ink">
                                 {item.productName}
                             </p>
                             {item.variantLabel ? (
@@ -46,7 +43,8 @@ export function CheckoutOrderSummary({ items }: { items: CartItem[] }) {
                                 </p>
                             ) : null}
                             <p className="mt-1 text-xs text-atelier-muted">
-                                Qty {item.quantity} × {formatPrice(item.unitPrice)}
+                                Qty {item.quantity} ×{' '}
+                                {formatPrice(item.unitPrice)}
                             </p>
                         </div>
                         <p className="shrink-0 text-sm text-atelier-ink">

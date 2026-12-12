@@ -71,7 +71,7 @@ export default function CartPage() {
         <>
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-16">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Cart
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -96,7 +96,8 @@ export default function CartPage() {
                         <div className="divide-y divide-atelier-border border-y border-atelier-border">
                             {cart.items.map((item) => {
                                 const image = assetUrl(item.product.image_url);
-                                const max = item.variant?.stock ?? item.product.stock;
+                                const max =
+                                    item.variant?.stock ?? item.product.stock;
 
                                 return (
                                     <div
@@ -108,10 +109,12 @@ export default function CartPage() {
                                                 <img
                                                     src={image}
                                                     alt={item.product.name}
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     className="h-full w-full object-cover"
                                                 />
                                             ) : (
-                                                <div className="flex h-full items-center justify-center p-2 text-center text-[9px] uppercase tracking-[0.14em] text-atelier-muted">
+                                                <div className="flex h-full items-center justify-center p-2 text-center text-[9px] tracking-[0.14em] text-atelier-muted uppercase">
                                                     Image soon
                                                 </div>
                                             )}
@@ -132,15 +135,20 @@ export default function CartPage() {
                                                         </p>
                                                     ) : null}
                                                     <p className="mt-2 text-sm text-atelier-muted">
-                                                        {formatPrice(item.unit_price)} each
+                                                        {formatPrice(
+                                                            item.unit_price,
+                                                        )}{' '}
+                                                        each
                                                     </p>
                                                 </div>
                                                 <div className="text-right">
-                                                    <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                                                    <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                                                         Subtotal
                                                     </p>
                                                     <p className="mt-1 text-sm text-atelier-ink">
-                                                        {formatPrice(item.subtotal)}
+                                                        {formatPrice(
+                                                            item.subtotal,
+                                                        )}
                                                     </p>
                                                 </div>
                                             </div>
@@ -150,15 +158,24 @@ export default function CartPage() {
                                                     value={item.quantity}
                                                     max={max}
                                                     onChange={(quantity) =>
-                                                        handleQuantity(item.id, quantity)
+                                                        handleQuantity(
+                                                            item.id,
+                                                            quantity,
+                                                        )
                                                     }
-                                                    disabled={busyId === item.id}
+                                                    disabled={
+                                                        busyId === item.id
+                                                    }
                                                 />
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleRemove(item.id)}
-                                                    disabled={busyId === item.id}
-                                                    className="pb-2 text-[10px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink disabled:opacity-40"
+                                                    onClick={() =>
+                                                        handleRemove(item.id)
+                                                    }
+                                                    disabled={
+                                                        busyId === item.id
+                                                    }
+                                                    className="pb-2 text-[10px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink disabled:opacity-40"
                                                 >
                                                     Remove
                                                 </button>
@@ -182,13 +199,17 @@ export default function CartPage() {
 
                             <dl className="mt-6 space-y-3 text-sm">
                                 <div className="flex items-start justify-between gap-4">
-                                    <dt className="text-atelier-muted">Subtotal</dt>
+                                    <dt className="text-atelier-muted">
+                                        Subtotal
+                                    </dt>
                                     <dd className="text-atelier-ink">
                                         {formatPrice(cart.total)}
                                     </dd>
                                 </div>
                                 <div className="flex items-start justify-between gap-4">
-                                    <dt className="text-atelier-muted">Shipping</dt>
+                                    <dt className="text-atelier-muted">
+                                        Shipping
+                                    </dt>
                                     <dd className="max-w-40 text-right text-xs leading-5 text-atelier-muted">
                                         Arranged separately
                                     </dd>
@@ -204,8 +225,8 @@ export default function CartPage() {
                             </dl>
 
                             <p className="mt-3 text-xs leading-5 text-atelier-muted">
-                                Shipping is not included. Delivery will be arranged
-                                separately after your order is placed.
+                                Shipping is not included. Delivery will be
+                                arranged separately after your order is placed.
                             </p>
 
                             <div className="mt-6 space-y-3">

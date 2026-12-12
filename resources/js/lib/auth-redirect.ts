@@ -9,16 +9,10 @@ export function safeRedirect(
     return value;
 }
 
-export function getRedirectFromUrl(
-    url: string,
-    fallback = '/account',
-): string {
+export function getRedirectFromUrl(url: string, fallback = '/account'): string {
     const query = url.split('?')[1] ?? '';
 
-    return safeRedirect(
-        new URLSearchParams(query).get('redirect'),
-        fallback,
-    );
+    return safeRedirect(new URLSearchParams(query).get('redirect'), fallback);
 }
 
 export function loginUrlFor(url: string): string {

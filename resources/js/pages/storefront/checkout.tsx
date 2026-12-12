@@ -26,7 +26,7 @@ export default function Checkout() {
 
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-16">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Checkout
                     </p>
                     <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -35,7 +35,7 @@ export default function Checkout() {
                         </h1>
                         <Link
                             href="/cart"
-                            className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                            className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
                         >
                             Back to cart
                         </Link>

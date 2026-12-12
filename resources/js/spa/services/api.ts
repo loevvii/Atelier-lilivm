@@ -1,8 +1,9 @@
 const rawBaseUrl = import.meta.env.VITE_API_URL as string | undefined;
 
-export const API_BASE_URL = (
-    rawBaseUrl ?? 'http://localhost:8000/api'
-).replace(/\/+$/, '');
+export const API_BASE_URL = (rawBaseUrl ?? 'http://localhost:8000/api').replace(
+    /\/+$/,
+    '',
+);
 
 export const API_ORIGIN = API_BASE_URL.replace(/\/api$/, '');
 
@@ -132,12 +133,10 @@ export async function apiRequest<T>(
         credentials: 'omit',
     });
 
-    const payload = (await response.json().catch(() => null)) as
-        | {
-              message?: string;
-              errors?: Record<string, string[]>;
-          }
-        | null;
+    const payload = (await response.json().catch(() => null)) as {
+        message?: string;
+        errors?: Record<string, string[]>;
+    } | null;
 
     if (response.status === 401) {
         clearToken();

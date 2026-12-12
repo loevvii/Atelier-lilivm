@@ -37,7 +37,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
             <header className="border-b border-atelier-border bg-atelier-ink text-atelier-bg">
                 <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
                     <Link to="/admin" className="min-w-0">
-                        <span className="block text-[10px] uppercase tracking-[0.2em] text-atelier-border">
+                        <span className="block text-[10px] tracking-[0.2em] text-atelier-border uppercase">
                             Atelier Lilivm
                         </span>
                         <span className="block text-lg font-medium tracking-[-0.03em]">
@@ -45,7 +45,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         </span>
                     </Link>
 
-                    <nav className="hidden items-center gap-5 text-[11px] uppercase tracking-[0.14em] lg:flex">
+                    <nav className="hidden items-center gap-5 text-[11px] tracking-[0.14em] uppercase lg:flex">
                         {navItems.map((item) => (
                             <Link
                                 key={item.href}
@@ -73,14 +73,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                         </div>
                         <Link
                             to="/"
-                            className="text-[10px] uppercase tracking-[0.14em] text-atelier-border hover:text-white"
+                            className="text-[10px] tracking-[0.14em] text-atelier-border uppercase hover:text-white"
                         >
                             Storefront
                         </Link>
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="rounded-[2px] border border-atelier-border/60 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-bg transition-colors hover:bg-atelier-bg hover:text-atelier-ink"
+                            className="rounded-[2px] border border-atelier-border/60 px-3 py-2 text-[10px] tracking-[0.14em] text-atelier-bg uppercase transition-colors hover:bg-atelier-bg hover:text-atelier-ink"
                         >
                             Log out
                         </button>
@@ -89,7 +89,9 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                     <button
                         type="button"
                         onClick={() => setMenuOpen((open) => !open)}
-                        aria-label={menuOpen ? 'Close admin menu' : 'Open admin menu'}
+                        aria-label={
+                            menuOpen ? 'Close admin menu' : 'Open admin menu'
+                        }
                         aria-expanded={menuOpen}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-[2px] border border-atelier-border/60 text-atelier-bg lg:hidden"
                     >
@@ -133,14 +135,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
                                 <Link
                                     to="/"
                                     onClick={() => setMenuOpen(false)}
-                                    className="text-[10px] uppercase tracking-[0.14em] text-atelier-border"
+                                    className="text-[10px] tracking-[0.14em] text-atelier-border uppercase"
                                 >
                                     Storefront
                                 </Link>
                                 <button
                                     type="button"
                                     onClick={handleLogout}
-                                    className="rounded-[2px] border border-atelier-border/60 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-bg"
+                                    className="rounded-[2px] border border-atelier-border/60 px-3 py-2 text-[10px] tracking-[0.14em] text-atelier-bg uppercase"
                                 >
                                     Log out
                                 </button>

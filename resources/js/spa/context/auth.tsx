@@ -15,11 +15,7 @@ import {
     registerRequest,
     updateProfileRequest,
 } from '@/spa/services/auth';
-import type {
-    ApiUser,
-    ProfileValues,
-    RegisterValues,
-} from '@/spa/types';
+import type { ApiUser, ProfileValues, RegisterValues } from '@/spa/types';
 
 type AuthContextValue = {
     user: ApiUser | null;
@@ -123,7 +119,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         [user, isLoading, login, register, logout, updateProfile],
     );
 
-    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+    );
 }
 
 export function useAuth(): AuthContextValue {

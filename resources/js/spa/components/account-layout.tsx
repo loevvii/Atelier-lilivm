@@ -30,7 +30,7 @@ export function AccountLayout({ children }: { children: ReactNode }) {
     return (
         <Container className="py-10 lg:py-14">
             <div className="border-b border-atelier-border pb-6">
-                <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                     Account
                 </p>
                 <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -38,11 +38,11 @@ export function AccountLayout({ children }: { children: ReactNode }) {
                         <h1 className="truncate text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
                             {user.name}
                         </h1>
-                        <p className="mt-2 break-all text-sm text-atelier-muted">
+                        <p className="mt-2 text-sm break-all text-atelier-muted">
                             {user.email}
                         </p>
                     </div>
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                    <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                         Customer account
                     </p>
                 </div>
@@ -56,7 +56,7 @@ export function AccountLayout({ children }: { children: ReactNode }) {
                                 key={item.href}
                                 to={item.href}
                                 className={cn(
-                                    'whitespace-nowrap rounded-[2px] border px-3 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-3',
+                                    'rounded-[2px] border px-3 py-2 text-[11px] tracking-[0.14em] whitespace-nowrap uppercase transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-3',
                                     isActive(item.href, item.exact)
                                         ? 'border-atelier-ink bg-atelier-ink text-atelier-bg lg:border-atelier-ink lg:bg-transparent lg:text-atelier-ink'
                                         : 'border-atelier-border text-atelier-muted hover:border-atelier-ink hover:text-atelier-ink lg:border-atelier-border',
@@ -70,7 +70,7 @@ export function AccountLayout({ children }: { children: ReactNode }) {
                             <Link
                                 to="/admin"
                                 className={cn(
-                                    'whitespace-nowrap rounded-[2px] border px-3 py-2 text-[11px] uppercase tracking-[0.14em] transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-3',
+                                    'rounded-[2px] border px-3 py-2 text-[11px] tracking-[0.14em] whitespace-nowrap uppercase transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:px-4 lg:py-3',
                                     isActive('/admin')
                                         ? 'border-atelier-ink bg-atelier-ink text-atelier-bg lg:border-atelier-ink lg:bg-transparent lg:text-atelier-ink'
                                         : 'border-atelier-border text-atelier-muted hover:border-atelier-ink hover:text-atelier-ink lg:border-atelier-border',
@@ -84,7 +84,7 @@ export function AccountLayout({ children }: { children: ReactNode }) {
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="mt-6 inline-flex items-center gap-2 rounded-[2px] border border-atelier-border px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-atelier-muted transition-colors hover:border-atelier-ink hover:text-atelier-ink lg:px-4"
+                        className="mt-6 inline-flex items-center gap-2 rounded-[2px] border border-atelier-border px-3 py-2 text-[11px] tracking-[0.14em] text-atelier-muted uppercase transition-colors hover:border-atelier-ink hover:text-atelier-ink lg:px-4"
                     >
                         Log out
                     </button>

@@ -14,7 +14,7 @@ export default function ShowProduct({ product }: Props) {
 
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Product preview
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">{product.name}</h1>
@@ -72,7 +72,7 @@ export default function ShowProduct({ product }: Props) {
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <div className="flex aspect-[4/5] items-center justify-center px-6 text-center text-xs uppercase tracking-[0.18em] text-[#a08f79]">
+                        <div className="flex aspect-[4/5] items-center justify-center px-6 text-center text-xs tracking-[0.18em] text-[#a08f79] uppercase">
                             No image
                         </div>
                     )}
@@ -81,7 +81,7 @@ export default function ShowProduct({ product }: Props) {
                 <div className="rounded-2xl border border-[#d9cfc0] bg-[#fffdf8] p-6">
                     <div className="grid gap-5 sm:grid-cols-2">
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Collection
                             </p>
                             <p className="mt-1 font-medium">
@@ -89,7 +89,7 @@ export default function ShowProduct({ product }: Props) {
                             </p>
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Type
                             </p>
                             <p className="mt-1 font-medium">
@@ -97,7 +97,7 @@ export default function ShowProduct({ product }: Props) {
                             </p>
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Price
                             </p>
                             <p className="mt-1 font-medium">
@@ -105,13 +105,13 @@ export default function ShowProduct({ product }: Props) {
                             </p>
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Stock
                             </p>
                             <p className="mt-1 font-medium">{product.stock}</p>
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Status
                             </p>
                             <span
@@ -125,7 +125,7 @@ export default function ShowProduct({ product }: Props) {
                             </span>
                         </div>
                         <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                            <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                                 Updated
                             </p>
                             <p className="mt-1 font-medium">
@@ -135,10 +135,10 @@ export default function ShowProduct({ product }: Props) {
                     </div>
 
                     <div className="mt-6 border-t border-[#eee5d8] pt-5">
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-[#a08f79]">
+                        <p className="text-[10px] tracking-[0.18em] text-[#a08f79] uppercase">
                             Description
                         </p>
-                        <p className="mt-2 whitespace-pre-line text-sm leading-7 text-[#6f6558]">
+                        <p className="mt-2 text-sm leading-7 whitespace-pre-line text-[#6f6558]">
                             {product.description ?? 'No description provided.'}
                         </p>
                     </div>

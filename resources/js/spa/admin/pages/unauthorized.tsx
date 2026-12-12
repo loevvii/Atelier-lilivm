@@ -5,7 +5,7 @@ export default function AdminUnauthorizedPage() {
         <div className="flex min-h-screen items-center bg-atelier-bg text-atelier-ink">
             <Container>
                 <div className="mx-auto max-w-xl border border-atelier-border bg-atelier-surface p-8">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         403 · Administrator only
                     </p>
                     <h1 className="mt-3 text-3xl font-medium tracking-[-0.04em]">

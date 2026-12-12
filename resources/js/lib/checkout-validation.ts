@@ -40,10 +40,7 @@ export function validateCheckoutCustomer(
 
     if (shippingAddress === '') {
         errors.shippingAddress = 'Please enter your shipping address.';
-    } else if (
-        shippingAddress.length < 5 ||
-        shippingAddress.length > 255
-    ) {
+    } else if (shippingAddress.length < 5 || shippingAddress.length > 255) {
         errors.shippingAddress =
             'Shipping address must be between 5 and 255 characters.';
     }

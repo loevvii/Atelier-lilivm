@@ -1,10 +1,5 @@
 import { apiRequest, buildQuery } from '@/spa/services/api';
-import type {
-    ApiCategory,
-    ApiOrder,
-    ApiProduct,
-    Paginated,
-} from '@/spa/types';
+import type { ApiCategory, ApiOrder, ApiProduct, Paginated } from '@/spa/types';
 import type {
     AdminCategoryValues,
     AdminDashboard,
@@ -144,9 +139,7 @@ export function getAdminOrders(
     );
 }
 
-export async function getAdminOrder(
-    orderNumber: string,
-): Promise<ApiOrder> {
+export async function getAdminOrder(orderNumber: string): Promise<ApiOrder> {
     const response = await apiRequest<{ data: ApiOrder }>(
         `/admin/orders/${encodeURIComponent(orderNumber)}`,
     );

@@ -198,7 +198,7 @@ export default function ProductPage({ slug }: Props) {
     return (
         <>
             <Container className="py-8 lg:py-12">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-atelier-muted">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] tracking-[0.16em] text-atelier-muted uppercase">
                     <Link to="/shop" className="hover:text-atelier-ink">
                         Shop
                     </Link>
@@ -226,7 +226,7 @@ export default function ProductPage({ slug }: Props) {
                     </Reveal>
 
                     <Reveal delay={100} className="lg:pt-6">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             {product.category?.name ??
                                 formatLabel(product.product_type)}
                         </p>

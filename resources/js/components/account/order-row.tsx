@@ -15,10 +15,10 @@ export function OrderRow({ order }: { order: MockOrder }) {
                     <p className="text-sm font-medium text-atelier-ink">
                         {order.orderNumber}
                     </p>
-                    <span className="border border-atelier-border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                    <span className="border border-atelier-border px-2.5 py-1 text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                         {formatLabel(order.status)}
                     </span>
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                    <span className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                         Simulated
                     </span>
                 </div>
@@ -33,7 +33,7 @@ export function OrderRow({ order }: { order: MockOrder }) {
                 </p>
                 <Link
                     href={`/account/orders/${order.orderNumber}`}
-                    className="rounded-[2px] border border-atelier-ink px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-ink transition-colors hover:bg-atelier-ink hover:text-atelier-bg"
+                    className="rounded-[2px] border border-atelier-ink px-4 py-2 text-[10px] tracking-[0.14em] text-atelier-ink uppercase transition-colors hover:bg-atelier-ink hover:text-atelier-bg"
                 >
                     View order
                 </Link>

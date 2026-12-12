@@ -17,7 +17,7 @@ export function OrderReceipt({
         <div className="border border-atelier-border bg-atelier-surface p-6 sm:p-8">
             <div className="flex flex-wrap items-start justify-between gap-6 border-b border-atelier-border pb-6">
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                    <p className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                         Order number
                     </p>
                     <p className="mt-2 text-xl font-medium text-atelier-ink">
@@ -25,7 +25,7 @@ export function OrderReceipt({
                     </p>
                 </div>
                 <div className="sm:text-right">
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                    <p className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                         Status
                     </p>
                     <p className="mt-2 inline-flex border border-atelier-border px-3 py-1 text-xs text-atelier-ink">
@@ -51,7 +51,7 @@ export function OrderReceipt({
                         <div key={item.id} className="flex gap-4 py-4">
                             <div className="h-20 w-16 shrink-0 border border-atelier-border bg-atelier-bg" />
                             <div className="min-w-0 flex-1">
-                                <p className="text-sm font-medium leading-5 text-atelier-ink">
+                                <p className="text-sm leading-5 font-medium text-atelier-ink">
                                     {item.product_name}
                                 </p>
                                 {item.variant_name ? (
@@ -98,7 +98,7 @@ export function OrderReceipt({
 
             <div className="mt-8 grid gap-8 border-t border-atelier-border pt-6 sm:grid-cols-2">
                 <div>
-                    <h3 className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                    <h3 className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                         Customer
                     </h3>
                     <p className="mt-3 text-sm text-atelier-ink">
@@ -116,10 +116,10 @@ export function OrderReceipt({
                     ) : null}
                 </div>
                 <div>
-                    <h3 className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                    <h3 className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                         Delivery address
                     </h3>
-                    <address className="mt-3 text-sm not-italic leading-6 text-atelier-muted">
+                    <address className="mt-3 text-sm leading-6 text-atelier-muted not-italic">
                         {order.shipping_address}
                         <br />
                         {[order.shipping_city, order.shipping_province]

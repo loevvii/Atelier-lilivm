@@ -4,10 +4,7 @@ import {
     adminInputClass,
     adminLabelClass,
 } from '@/spa/admin/components/admin-ui';
-import type {
-    AdminProductValues,
-    AdminVariantValues,
-} from '@/spa/admin/types';
+import type { AdminProductValues, AdminVariantValues } from '@/spa/admin/types';
 import type { ApiCategory, ApiProduct } from '@/spa/types';
 
 type Props = {
@@ -444,7 +441,7 @@ export function ProductForm({
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <div className="flex h-full items-center justify-center px-6 text-center text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <div className="flex h-full items-center justify-center px-6 text-center text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             No image selected
                         </div>
                     )}
@@ -460,7 +457,7 @@ export function ProductForm({
             <section className="border border-atelier-border bg-atelier-surface p-5 sm:p-6 xl:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                             Options
                         </p>
                         <h2 className="mt-1 text-2xl font-medium tracking-[-0.03em]">
@@ -588,8 +585,7 @@ export function ProductForm({
                                         checked={variant.is_active}
                                         onChange={(event) =>
                                             updateVariant(index, {
-                                                is_active:
-                                                    event.target.checked,
+                                                is_active: event.target.checked,
                                             })
                                         }
                                         className="h-4 w-4"
@@ -598,14 +594,14 @@ export function ProductForm({
                                 </label>
 
                                 {variant.id ? (
-                                    <span className="pb-2 text-[10px] uppercase tracking-[0.12em] text-atelier-muted">
+                                    <span className="pb-2 text-[10px] tracking-[0.12em] text-atelier-muted uppercase">
                                         Existing
                                     </span>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={() => removeVariant(index)}
-                                        className="pb-2 text-[10px] uppercase tracking-[0.14em] text-[#8a4b3a]"
+                                        className="pb-2 text-[10px] tracking-[0.14em] text-[#8a4b3a] uppercase"
                                     >
                                         Remove
                                     </button>

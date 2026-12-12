@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex" />
+        <title>Atelier Lilivm</title>
+        <script>
+            (function () {
+                var base = '__BASE_PATH__';
+
+                // Local previews do not replace the placeholder; fall back to
+                // a root deployment so the redirect still resolves.
+                if (base.charAt(0) !== '/') {
+                    base = '/';
+                }
+
+                if (base.charAt(base.length - 1) !== '/') {
+                    base += '/';
+                }
+
+                var path = window.location.pathname;
+
+                if (path.indexOf(base) === 0) {
+                    path = path.slice(base.length);
+                } else {
+                    path = path.replace(/^\/+/, '');
+                }
+
+                path = path.replace(/^\/+/, '');
+
+                window.location.replace(
+                    base +
+                        '#' +
+                        (path ? '/' + path : '/') +
+                        (window.location.search || ''),
+                );
+            })();
+        </script>
+    </head>
+    <body>
+        <p>
+            Redirecting to
+            <a href="./">Atelier Lilivm</a>.
+        </p>
+    </body>
+</html>

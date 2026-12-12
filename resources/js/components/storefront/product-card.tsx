@@ -18,7 +18,7 @@ export function ProductCard({ product }: { product: Product }) {
                 ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                         <span className="h-10 w-10 border border-atelier-border" />
-                        <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                        <p className="text-[10px] tracking-[0.18em] text-atelier-muted uppercase">
                             Image placeholder
                         </p>
                     </div>
@@ -27,11 +27,11 @@ export function ProductCard({ product }: { product: Product }) {
 
             <div className="mt-4 flex items-start justify-between gap-4">
                 <div className="min-w-0">
-                    <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                    <p className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase">
                         {product.category?.name ??
                             formatLabel(product.product_type)}
                     </p>
-                    <h3 className="mt-1 text-sm font-medium leading-5 text-atelier-ink">
+                    <h3 className="mt-1 text-sm leading-5 font-medium text-atelier-ink">
                         {product.name}
                     </h3>
                 </div>

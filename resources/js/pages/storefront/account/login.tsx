@@ -5,14 +5,8 @@ import { CheckoutField } from '@/components/checkout/checkout-field';
 import { Container } from '@/components/storefront/container';
 import { useGuestOnly } from '@/hooks/use-guest-only';
 import { useMockAuth } from '@/hooks/use-mock-auth';
-import {
-    getRedirectFromUrl,
-    registerUrlFor,
-} from '@/lib/auth-redirect';
-import {
-    validateLoginForm,
-    type LoginErrors,
-} from '@/lib/auth-validation';
+import { getRedirectFromUrl, registerUrlFor } from '@/lib/auth-redirect';
+import { validateLoginForm, type LoginErrors } from '@/lib/auth-validation';
 import type { LoginValues } from '@/types';
 
 export default function Login() {
@@ -52,9 +46,7 @@ export default function Login() {
             const firstField = Object.keys(nextErrors)[0];
 
             if (firstField === 'email' || firstField === 'password') {
-                document
-                    .getElementById(`auth-${firstField}`)
-                    ?.focus();
+                document.getElementById(`auth-${firstField}`)?.focus();
             }
 
             return;
@@ -95,7 +87,7 @@ export default function Login() {
 
             <Container className="py-12 lg:py-20">
                 <div className="mx-auto max-w-lg">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Account
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">

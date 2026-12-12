@@ -38,8 +38,8 @@ export default function About() {
                             </h2>
                             <p className="mt-2">
                                 Placeholder paragraph describing the art print,
-                                sticker, and enamel pin collections. Replace with
-                                the artist's own words.
+                                sticker, and enamel pin collections. Replace
+                                with the artist's own words.
                             </p>
                         </section>
                     </div>

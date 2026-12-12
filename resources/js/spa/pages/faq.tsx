@@ -12,11 +12,11 @@ const questions = [
     },
     {
         question: 'Can I return an item?',
-        answer: 'Return and exchange details are intentionally left as editable placeholders. Add the studio\'s final policy here.',
+        answer: "Return and exchange details are intentionally left as editable placeholders. Add the studio's final policy here.",
     },
     {
         question: 'How do I contact the studio?',
-        answer: 'Add the studio\'s preferred contact channel on the contact page. No real contact information is invented for this demo.',
+        answer: "Add the studio's preferred contact channel on the contact page. No real contact information is invented for this demo.",
     },
 ];
 
@@ -25,16 +25,16 @@ export default function FaqPage() {
         <>
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-20">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         FAQ
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
                         Shop policies.
                     </h1>
                     <p className="mt-4 max-w-xl text-sm leading-7 text-atelier-muted">
-                        These answers are editable placeholders for the portfolio
-                        build. Replace them with real studio policies before
-                        launch.
+                        These answers are editable placeholders for the
+                        portfolio build. Replace them with real studio policies
+                        before launch.
                     </p>
                 </Container>
             </section>

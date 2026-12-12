@@ -8,7 +8,7 @@ export function SiteFooter() {
                 <div>
                     <Link
                         to="/"
-                        className="text-sm font-semibold uppercase tracking-[0.18em] text-atelier-ink"
+                        className="text-sm font-semibold tracking-[0.18em] text-atelier-ink uppercase"
                     >
                         Atelier Lilivm
                     </Link>
@@ -18,15 +18,12 @@ export function SiteFooter() {
                     </p>
                 </div>
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-ink">
+                    <p className="text-[10px] tracking-[0.18em] text-atelier-ink uppercase">
                         Shop
                     </p>
                     <ul className="mt-3 space-y-2 text-sm text-atelier-muted">
                         <li>
-                            <Link
-                                to="/shop"
-                                className="hover:text-atelier-ink"
-                            >
+                            <Link to="/shop" className="hover:text-atelier-ink">
                                 All products
                             </Link>
                         </li>
@@ -57,7 +54,7 @@ export function SiteFooter() {
                     </ul>
                 </div>
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-ink">
+                    <p className="text-[10px] tracking-[0.18em] text-atelier-ink uppercase">
                         Studio
                     </p>
                     <ul className="mt-3 space-y-2 text-sm text-atelier-muted">
@@ -78,17 +75,14 @@ export function SiteFooter() {
                             </Link>
                         </li>
                         <li>
-                            <Link
-                                to="/faq"
-                                className="hover:text-atelier-ink"
-                            >
+                            <Link to="/faq" className="hover:text-atelier-ink">
                                 FAQ
                             </Link>
                         </li>
                     </ul>
                 </div>
                 <div>
-                    <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-ink">
+                    <p className="text-[10px] tracking-[0.18em] text-atelier-ink uppercase">
                         Account
                     </p>
                     <ul className="mt-3 space-y-2 text-sm text-atelier-muted">

@@ -6,12 +6,7 @@ import {
     type CheckoutErrors,
 } from '@/lib/checkout-validation';
 import { placeMockOrder } from '@/lib/mock-orders';
-import type {
-    CartItem,
-    CheckoutCustomer,
-    Customer,
-    MockOrder,
-} from '@/types';
+import type { CartItem, CheckoutCustomer, Customer, MockOrder } from '@/types';
 
 type CheckoutFormProps = {
     items: CartItem[];
@@ -32,11 +27,7 @@ function createInitialValues(customer: Customer | null): CheckoutCustomer {
     };
 }
 
-export function CheckoutForm({
-    items,
-    onPlaced,
-    customer,
-}: CheckoutFormProps) {
+export function CheckoutForm({ items, onPlaced, customer }: CheckoutFormProps) {
     const [values, setValues] = useState<CheckoutCustomer>(() =>
         createInitialValues(customer),
     );
@@ -69,9 +60,7 @@ export function CheckoutForm({
             const firstField = Object.keys(nextErrors)[0];
 
             if (firstField) {
-                document
-                    .getElementById(`checkout-${firstField}`)
-                    ?.focus();
+                document.getElementById(`checkout-${firstField}`)?.focus();
             }
 
             return;
@@ -97,11 +86,7 @@ export function CheckoutForm({
         setIsSubmitting(true);
 
         window.setTimeout(() => {
-            const result = placeMockOrder(
-                items,
-                values,
-                customer?.id ?? null,
-            );
+            const result = placeMockOrder(items, values, customer?.id ?? null);
 
             if ('error' in result) {
                 setSubmitError(result.error);
@@ -169,9 +154,7 @@ export function CheckoutForm({
                         id="checkout-postalCode"
                         label="Postal code"
                         value={values.postalCode}
-                        onChange={(value) =>
-                            updateField('postalCode', value)
-                        }
+                        onChange={(value) => updateField('postalCode', value)}
                         error={errors.postalCode}
                         required
                         autoComplete="postal-code"
@@ -206,9 +189,7 @@ export function CheckoutForm({
                         id="checkout-province"
                         label="Province"
                         value={values.province}
-                        onChange={(value) =>
-                            updateField('province', value)
-                        }
+                        onChange={(value) => updateField('province', value)}
                         error={errors.province}
                         required
                         autoComplete="address-level1"

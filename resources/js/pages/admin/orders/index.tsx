@@ -13,7 +13,7 @@ export default function OrdersIndex({ orders }: Props) {
             <Head title="Orders" />
 
             <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                     Operations
                 </p>
                 <h1 className="mt-2 font-serif text-4xl">Orders</h1>
@@ -21,7 +21,7 @@ export default function OrdersIndex({ orders }: Props) {
 
             <div className="mt-8 overflow-x-auto rounded-2xl border border-[#d9cfc0] bg-[#fffdf8]">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-[#efe6d8] text-[10px] uppercase tracking-[0.18em] text-[#7a6a55]">
+                    <thead className="bg-[#efe6d8] text-[10px] tracking-[0.18em] text-[#7a6a55] uppercase">
                         <tr>
                             <th className="px-4 py-3">Order</th>
                             <th className="px-4 py-3">Customer</th>
@@ -58,7 +58,7 @@ export default function OrdersIndex({ orders }: Props) {
                                     <td className="px-4 py-3 text-right">
                                         <Link
                                             href={`/admin/orders/${order.id}`}
-                                            className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                                            className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                                         >
                                             View
                                         </Link>

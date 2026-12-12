@@ -35,7 +35,7 @@ export function SiteHeader() {
             <Container className="flex h-16 items-center justify-between gap-6">
                 <Link
                     to="/"
-                    className="text-sm font-semibold uppercase tracking-[0.18em] text-atelier-ink"
+                    className="text-sm font-semibold tracking-[0.18em] text-atelier-ink uppercase"
                 >
                     Lilivm
                 </Link>
@@ -64,7 +64,7 @@ export function SiteHeader() {
                     </Link>
                 </nav>
 
-                <div className="hidden items-center gap-4 text-xs uppercase tracking-[0.14em] text-atelier-muted lg:flex">
+                <div className="hidden items-center gap-4 text-xs tracking-[0.14em] text-atelier-muted uppercase lg:flex">
                     {user ? (
                         <>
                             <Link
@@ -117,10 +117,10 @@ export function SiteHeader() {
                     className="w-[86vw] max-w-sm border-l border-atelier-border bg-atelier-bg p-0 text-atelier-ink"
                 >
                     <SheetHeader className="border-b border-atelier-border px-6 py-5 pr-12 text-left">
-                        <SheetTitle className="text-sm font-semibold uppercase tracking-[0.18em] text-atelier-ink">
+                        <SheetTitle className="text-sm font-semibold tracking-[0.18em] text-atelier-ink uppercase">
                             Atelier Lilivm
                         </SheetTitle>
-                        <SheetDescription className="text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                        <SheetDescription className="text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                             Menu
                         </SheetDescription>
                     </SheetHeader>
@@ -146,7 +146,7 @@ export function SiteHeader() {
                             </Link>
                         ))}
 
-                        <div className="mt-4 flex flex-col gap-3 px-2 text-xs uppercase tracking-[0.16em] text-atelier-muted">
+                        <div className="mt-4 flex flex-col gap-3 px-2 text-xs tracking-[0.16em] text-atelier-muted uppercase">
                             {user ? (
                                 <>
                                     <Link

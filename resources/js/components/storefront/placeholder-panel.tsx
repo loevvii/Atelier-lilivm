@@ -11,7 +11,7 @@ export function PlaceholderPanel({
 }) {
     return (
         <section className="rounded-2xl border border-[#e2d9cb] bg-[#fffdf8] p-8">
-            <p className="text-xs uppercase tracking-[0.25em] text-[#a08f79]">
+            <p className="text-xs tracking-[0.25em] text-[#a08f79] uppercase">
                 Atelier Lilivm
             </p>
             <h1 className="mt-3 font-serif text-3xl text-[#2f2a24]">{title}</h1>

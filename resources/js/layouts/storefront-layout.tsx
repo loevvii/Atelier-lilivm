@@ -3,7 +3,11 @@ import type { ReactNode } from 'react';
 import { SiteFooter } from '@/components/storefront/site-footer';
 import { SiteHeader } from '@/components/storefront/site-header';
 
-export default function StorefrontLayout({ children }: { children: ReactNode }) {
+export default function StorefrontLayout({
+    children,
+}: {
+    children: ReactNode;
+}) {
     const page = usePage();
 
     return (

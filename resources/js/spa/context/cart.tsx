@@ -153,18 +153,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
             updateQuantity,
             removeItem,
         }),
-        [
-            cart,
-            isLoading,
-            error,
-            refresh,
-            addItem,
-            updateQuantity,
-            removeItem,
-        ],
+        [cart, isLoading, error, refresh, addItem, updateQuantity, removeItem],
     );
 
-    return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+    return (
+        <CartContext.Provider value={value}>{children}</CartContext.Provider>
+    );
 }
 
 export function useCart(): CartContextValue {

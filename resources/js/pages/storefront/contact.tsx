@@ -13,7 +13,7 @@ export default function Contact() {
                 >
                     <div className="grid gap-4 text-sm leading-6 text-[#6f6558] md:grid-cols-3">
                         <div className="rounded-xl border border-[#e2d9cb] p-5">
-                            <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                            <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                                 Email
                             </p>
                             <p className="mt-2 text-[#2f2a24]">
@@ -24,7 +24,7 @@ export default function Contact() {
                             </p>
                         </div>
                         <div className="rounded-xl border border-[#e2d9cb] p-5">
-                            <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                            <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                                 Social
                             </p>
                             <p className="mt-2 text-[#2f2a24]">@placeholder</p>
@@ -33,7 +33,7 @@ export default function Contact() {
                             </p>
                         </div>
                         <div className="rounded-xl border border-[#e2d9cb] p-5">
-                            <p className="text-xs uppercase tracking-[0.2em] text-[#a08f79]">
+                            <p className="text-xs tracking-[0.2em] text-[#a08f79] uppercase">
                                 Commissions
                             </p>
                             <p className="mt-2 text-[#2f2a24]">

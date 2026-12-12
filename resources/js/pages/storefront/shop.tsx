@@ -27,8 +27,7 @@ type Props = {
 export default function Shop({ products, categories }: Props) {
     const [search, setSearch] = useState('');
     const [category, setCategory] = useState('all');
-    const [availability, setAvailability] =
-        useState<AvailabilityFilter>('all');
+    const [availability, setAvailability] = useState<AvailabilityFilter>('all');
     const [sort, setSort] = useState<CatalogSort>('featured');
 
     const catalogProducts = useMemo(
@@ -75,7 +74,7 @@ export default function Shop({ products, categories }: Props) {
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-20">
                     <div className="max-w-3xl">
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             Shop
                         </p>
                         <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
@@ -108,14 +107,14 @@ export default function Shop({ products, categories }: Props) {
 
                     <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-atelier-muted">
                         <p>
-                            {visibleProducts.length} of{' '}
-                            {catalogProducts.length} works
+                            {visibleProducts.length} of {catalogProducts.length}{' '}
+                            works
                         </p>
                         {hasActiveFilters ? (
                             <button
                                 type="button"
                                 onClick={clearFilters}
-                                className="text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-atelier-ink"
+                                className="text-[11px] tracking-[0.14em] uppercase transition-colors hover:text-atelier-ink"
                             >
                                 Clear filters
                             </button>

@@ -28,9 +28,7 @@ type MockAuthContextValue = {
     login: (email: string, password: string) => Promise<MockAuthResult>;
     register: (values: RegistrationValues) => Promise<MockAuthResult>;
     logout: () => void;
-    updateProfile: (
-        values: CustomerProfileValues,
-    ) => Promise<MockAuthResult>;
+    updateProfile: (values: CustomerProfileValues) => Promise<MockAuthResult>;
 };
 
 const MockAuthContext = createContext<MockAuthContextValue | null>(null);

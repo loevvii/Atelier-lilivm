@@ -70,13 +70,7 @@ type LinkProps = {
     onClick?: () => void;
 } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'onClick'>;
 
-export function Link({
-    to,
-    children,
-    className,
-    onClick,
-    ...rest
-}: LinkProps) {
+export function Link({ to, children, className, onClick, ...rest }: LinkProps) {
     return (
         <a
             href={`#${to}`}

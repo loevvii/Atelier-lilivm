@@ -47,8 +47,7 @@ export function normalizeCartItem(value: unknown): CartItem | null {
                 ? item.variantId
                 : null,
         variantLabel:
-            item.variantLabel === null ||
-            typeof item.variantLabel === 'string'
+            item.variantLabel === null || typeof item.variantLabel === 'string'
                 ? item.variantLabel
                 : null,
         unitPrice: Math.max(0, item.unitPrice),

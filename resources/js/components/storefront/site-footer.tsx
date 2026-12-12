@@ -21,24 +21,26 @@ export function SiteFooter() {
                 <div>
                     <Link
                         href="/"
-                        className="text-sm font-semibold uppercase tracking-[0.18em] text-atelier-ink"
+                        className="text-sm font-semibold tracking-[0.18em] text-atelier-ink uppercase"
                     >
                         Atelier Lilivm
                     </Link>
                     <p className="mt-4 max-w-sm text-sm leading-6 text-atelier-muted">
-                        <b>
-                        LILIVM's WORKS
-                        </b>
+                        <b>LILIVM's WORKS</b>
                     </p>
                     <p className="mt-4 text-sm leading-6 text-atelier-muted">
-                        All original works are owned by the artist, LILIVM. Unauthorized reproduction or distribution of these works is strictly prohibited.
-                        All fanart works are owned by the respective copyright holders. Unauthorized reproduction or distribution of these works is strictly prohibited.
+                        All original works are owned by the artist, LILIVM.
+                        Unauthorized reproduction or distribution of these works
+                        is strictly prohibited. All fanart works are owned by
+                        the respective copyright holders. Unauthorized
+                        reproduction or distribution of these works is strictly
+                        prohibited.
                     </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-8 text-sm">
                     <div>
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                             Shop
                         </p>
                         <ul className="mt-4 space-y-2">
@@ -56,7 +58,7 @@ export function SiteFooter() {
                     </div>
 
                     <div>
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                             Studio
                         </p>
                         <ul className="mt-4 space-y-2">

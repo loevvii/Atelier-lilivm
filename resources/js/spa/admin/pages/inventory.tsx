@@ -9,7 +9,10 @@ import {
     AdminStatusBadge,
     adminInputClass,
 } from '@/spa/admin/components/admin-ui';
-import { getAdminProducts, updateAdminProductStock } from '@/spa/services/admin';
+import {
+    getAdminProducts,
+    updateAdminProductStock,
+} from '@/spa/services/admin';
 import type { ApiProduct } from '@/spa/types';
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -92,7 +95,7 @@ function InventoryRow({
                                 className="h-full w-full object-cover"
                             />
                         ) : (
-                            <span className="flex h-full items-center justify-center text-[8px] uppercase text-atelier-muted">
+                            <span className="flex h-full items-center justify-center text-[8px] text-atelier-muted uppercase">
                                 —
                             </span>
                         )}
@@ -112,7 +115,7 @@ function InventoryRow({
             </td>
             <td className="px-4 py-4 text-right">
                 <p className="font-medium">{product.stock}</p>
-                <p className="text-[10px] uppercase tracking-[0.12em] text-atelier-muted">
+                <p className="text-[10px] tracking-[0.12em] text-atelier-muted uppercase">
                     {product.has_variants
                         ? `${variants.length} variants`
                         : 'Base stock'}
@@ -134,7 +137,7 @@ function InventoryRow({
                         </span>
                         <Link
                             to={`/admin/products/${product.slug}/edit`}
-                            className="text-[10px] uppercase tracking-[0.14em] text-atelier-muted hover:text-atelier-ink"
+                            className="text-[10px] tracking-[0.14em] text-atelier-muted uppercase hover:text-atelier-ink"
                         >
                             Edit variants
                         </Link>
@@ -154,7 +157,7 @@ function InventoryRow({
                             type="button"
                             onClick={save}
                             disabled={saving}
-                            className="rounded-[2px] border border-atelier-ink bg-atelier-ink px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-bg disabled:opacity-50"
+                            className="rounded-[2px] border border-atelier-ink bg-atelier-ink px-3 py-2 text-[10px] tracking-[0.14em] text-atelier-bg uppercase disabled:opacity-50"
                         >
                             {saving ? 'Saving…' : 'Save'}
                         </button>
@@ -259,8 +262,8 @@ export default function AdminInventoryPage() {
                         onClick={() => setFilter(value)}
                         className={
                             filter === value
-                                ? 'rounded-[2px] border border-atelier-ink bg-atelier-ink px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-bg'
-                                : 'rounded-[2px] border border-atelier-border px-4 py-2 text-[10px] uppercase tracking-[0.14em] text-atelier-muted'
+                                ? 'rounded-[2px] border border-atelier-ink bg-atelier-ink px-4 py-2 text-[10px] tracking-[0.14em] text-atelier-bg uppercase'
+                                : 'rounded-[2px] border border-atelier-border px-4 py-2 text-[10px] tracking-[0.14em] text-atelier-muted uppercase'
                         }
                     >
                         {label}
@@ -283,7 +286,7 @@ export default function AdminInventoryPage() {
             ) : (
                 <div className="mt-6 overflow-x-auto border border-atelier-border bg-atelier-surface">
                     <table className="w-full text-left text-sm">
-                        <thead className="border-b border-atelier-border text-[10px] uppercase tracking-[0.14em] text-atelier-muted">
+                        <thead className="border-b border-atelier-border text-[10px] tracking-[0.14em] text-atelier-muted uppercase">
                             <tr>
                                 <th className="px-4 py-3">Product</th>
                                 <th className="px-4 py-3 text-right">Stock</th>

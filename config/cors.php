@@ -1,10 +1,12 @@
 <?php
 
+$frontendUrl = env('FRONTEND_URL');
+
 $allowedOrigins = array_values(array_unique(array_filter([
     'http://localhost:5173',
     'http://localhost:5175',
     'http://127.0.0.1:5175',
-    env('FRONTEND_URL'),
+    is_string($frontendUrl) ? rtrim($frontendUrl, '/') : null,
 ])));
 
 return [

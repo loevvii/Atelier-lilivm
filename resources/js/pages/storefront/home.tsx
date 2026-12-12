@@ -4,10 +4,7 @@ import { Reveal } from '@/components/reveal';
 import { Container } from '@/components/storefront/container';
 import { ProductGrid } from '@/components/storefront/product-grid';
 import { SectionHeader } from '@/components/storefront/section-header';
-import {
-    preferredCategoryOrder,
-    storefrontContent,
-} from '@/data/storefront';
+import { preferredCategoryOrder, storefrontContent } from '@/data/storefront';
 import type { Category, Product } from '@/types';
 
 type Props = {
@@ -46,7 +43,7 @@ export default function Home({ categories, featuredProducts }: Props) {
             <section className="border-b border-atelier-border">
                 <Container className="grid gap-12 py-16 lg:grid-cols-[1fr_0.95fr] lg:items-center lg:py-24">
                     <Reveal>
-                        <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                        <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                             {content.hero.eyebrow}
                         </p>
                         <h1 className="mt-6 max-w-xl text-5xl font-medium tracking-[-0.045em] text-atelier-ink sm:text-6xl lg:text-7xl">
@@ -122,7 +119,7 @@ export default function Home({ categories, featuredProducts }: Props) {
                                         className="group flex h-full flex-col justify-between border border-atelier-border bg-atelier-bg p-6 transition-colors hover:bg-atelier-surface"
                                     >
                                         <div>
-                                            <p className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted">
+                                            <p className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase">
                                                 {category.products_count ?? 0}{' '}
                                                 pieces
                                             </p>
@@ -134,7 +131,7 @@ export default function Home({ categories, featuredProducts }: Props) {
                                                     'Editable category description.'}
                                             </p>
                                         </div>
-                                        <span className="mt-8 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-atelier-muted transition-colors group-hover:text-atelier-ink">
+                                        <span className="mt-8 inline-flex items-center gap-2 text-[11px] tracking-[0.16em] text-atelier-muted uppercase transition-colors group-hover:text-atelier-ink">
                                             Browse
                                             <ArrowUpRight className="h-3.5 w-3.5" />
                                         </span>
@@ -160,7 +157,7 @@ export default function Home({ categories, featuredProducts }: Props) {
                                 className="h-full w-full border border-atelier-border object-cover"
                             />
                         ) : (
-                            <div className="flex aspect-[4/5] items-center justify-center border border-atelier-border bg-atelier-surface p-8 text-center text-[11px] uppercase tracking-[0.18em] text-atelier-muted">
+                            <div className="flex aspect-[4/5] items-center justify-center border border-atelier-border bg-atelier-surface p-8 text-center text-[11px] tracking-[0.18em] text-atelier-muted uppercase">
                                 {content.artist.imageAlt}
                             </div>
                         )}
@@ -179,7 +176,7 @@ export default function Home({ categories, featuredProducts }: Props) {
                             className="group mt-8 inline-flex items-center gap-2 text-sm text-atelier-muted transition-colors hover:text-atelier-ink"
                         >
                             {content.artist.action.label}
-                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </Link>
                     </Reveal>
                 </Container>

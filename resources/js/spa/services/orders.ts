@@ -1,8 +1,4 @@
-import type {
-    ApiOrder,
-    CheckoutPayload,
-    Paginated,
-} from '@/spa/types';
+import type { ApiOrder, CheckoutPayload, Paginated } from '@/spa/types';
 import { apiRequest } from '@/spa/services/api';
 
 export async function checkoutRequest(

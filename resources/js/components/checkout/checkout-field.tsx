@@ -44,7 +44,7 @@ export function CheckoutField({
         <div className={className}>
             <label
                 htmlFor={id}
-                className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted"
+                className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase"
             >
                 {label}
                 {required ? (

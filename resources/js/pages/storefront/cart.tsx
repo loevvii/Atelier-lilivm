@@ -4,10 +4,7 @@ import { CartSummary } from '@/components/cart/cart-summary';
 import { Container } from '@/components/storefront/container';
 import { EmptyState } from '@/components/storefront/empty-state';
 import { useTemporaryCart } from '@/hooks/use-temporary-cart';
-import {
-    calculateCartSubtotal,
-    hasUnavailableCartItems,
-} from '@/lib/cart';
+import { calculateCartSubtotal, hasUnavailableCartItems } from '@/lib/cart';
 
 export default function Cart() {
     const { items, itemCount, hasLoaded, updateQuantity, removeItem } =
@@ -21,7 +18,7 @@ export default function Cart() {
 
             <section className="border-b border-atelier-border">
                 <Container className="py-12 lg:py-16">
-                    <p className="text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Cart
                     </p>
                     <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
@@ -30,8 +27,7 @@ export default function Cart() {
                         </h1>
                         {hasLoaded && items.length > 0 ? (
                             <p className="text-sm text-atelier-muted">
-                                {itemCount}{' '}
-                                {itemCount === 1 ? 'item' : 'items'}
+                                {itemCount} {itemCount === 1 ? 'item' : 'items'}
                             </p>
                         ) : null}
                     </div>
@@ -59,8 +55,8 @@ export default function Cart() {
                                 {hasUnavailableItems ? (
                                     <div className="mb-6 border border-[#b06a54] bg-[#f7ece7] px-4 py-3 text-sm leading-6 text-[#8a4b3a]">
                                         Some items are no longer available.
-                                        Remove them or reduce quantities
-                                        before checkout.
+                                        Remove them or reduce quantities before
+                                        checkout.
                                     </div>
                                 ) : null}
 

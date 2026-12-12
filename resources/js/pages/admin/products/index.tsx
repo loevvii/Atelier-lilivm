@@ -36,7 +36,7 @@ export default function ProductsIndex({
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <p className="text-xs uppercase tracking-[0.28em] text-[#a08f79]">
+                    <p className="text-xs tracking-[0.28em] text-[#a08f79] uppercase">
                         Catalog
                     </p>
                     <h1 className="mt-2 font-serif text-4xl">Products</h1>
@@ -125,7 +125,7 @@ export default function ProductsIndex({
 
             <div className="mt-6 overflow-x-auto rounded-2xl border border-[#d9cfc0] bg-[#fffdf8]">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-[#efe6d8] text-[10px] uppercase tracking-[0.18em] text-[#7a6a55]">
+                    <thead className="bg-[#efe6d8] text-[10px] tracking-[0.18em] text-[#7a6a55] uppercase">
                         <tr>
                             <th className="px-4 py-3">Product</th>
                             <th className="px-4 py-3">Collection</th>
@@ -150,7 +150,7 @@ export default function ProductsIndex({
                                                         className="h-full w-full object-cover"
                                                     />
                                                 ) : (
-                                                    <span className="flex h-full items-center justify-center px-1 text-center text-[9px] uppercase text-[#a08f79]">
+                                                    <span className="flex h-full items-center justify-center px-1 text-center text-[9px] text-[#a08f79] uppercase">
                                                         No image
                                                     </span>
                                                 )}
@@ -197,13 +197,13 @@ export default function ProductsIndex({
                                         <div className="flex items-center justify-end gap-3">
                                             <Link
                                                 href={`/admin/products/${product.slug}`}
-                                                className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                                                className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                                             >
                                                 View
                                             </Link>
                                             <Link
                                                 href={`/admin/products/${product.slug}/edit`}
-                                                className="text-xs uppercase tracking-[0.18em] text-[#a08f79] hover:text-[#2f2a24]"
+                                                className="text-xs tracking-[0.18em] text-[#a08f79] uppercase hover:text-[#2f2a24]"
                                             >
                                                 Edit
                                             </Link>
@@ -214,7 +214,7 @@ export default function ProductsIndex({
                                                 trigger={
                                                     <button
                                                         type="button"
-                                                        className="text-xs uppercase tracking-[0.18em] text-[#8a4b3a] hover:underline"
+                                                        className="text-xs tracking-[0.18em] text-[#8a4b3a] uppercase hover:underline"
                                                     >
                                                         Delete
                                                     </button>

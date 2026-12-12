@@ -37,7 +37,8 @@ export default function AccountOrderPage({
             .catch((loadError: unknown) => {
                 if (active) {
                     setError(
-                        loadError instanceof ApiError && loadError.status === 404
+                        loadError instanceof ApiError &&
+                            loadError.status === 404
                             ? 'This order does not belong to your account, or it no longer exists.'
                             : loadError instanceof Error
                               ? loadError.message
@@ -64,7 +65,7 @@ export default function AccountOrderPage({
         <AccountLayout>
             <Link
                 to="/account/orders"
-                className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted transition-colors hover:text-atelier-ink"
+                className="text-[10px] tracking-[0.16em] text-atelier-muted uppercase transition-colors hover:text-atelier-ink"
             >
                 Back to order history
             </Link>

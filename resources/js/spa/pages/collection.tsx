@@ -7,11 +7,7 @@ import { ProductGrid } from '@/spa/components/product-grid';
 import { Link } from '@/spa/router';
 import { ApiError } from '@/spa/services/api';
 import { getCategory, getProducts } from '@/spa/services/products';
-import type {
-    ApiCategory,
-    ApiProduct,
-    Paginated,
-} from '@/spa/types';
+import type { ApiCategory, ApiProduct, Paginated } from '@/spa/types';
 
 type Props = {
     slug: string;
@@ -110,11 +106,11 @@ export default function CollectionPage({ slug }: Props) {
                 <Container className="py-12 lg:py-20">
                     <Link
                         to="/shop"
-                        className="text-[11px] uppercase tracking-[0.16em] text-atelier-muted hover:text-atelier-ink"
+                        className="text-[11px] tracking-[0.16em] text-atelier-muted uppercase hover:text-atelier-ink"
                     >
                         ← All products
                     </Link>
-                    <p className="mt-6 text-[11px] uppercase tracking-[0.2em] text-atelier-muted">
+                    <p className="mt-6 text-[11px] tracking-[0.2em] text-atelier-muted uppercase">
                         Collection
                     </p>
                     <h1 className="mt-3 text-4xl font-medium tracking-[-0.04em] text-atelier-ink sm:text-5xl">
