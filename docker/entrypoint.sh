@@ -1,0 +1,30 @@
+#!/bin/sh
+
+set -eu
+
+PORT="${PORT:-8080}"
+
+# Render injects PORT at runtime. Apache's image defaults to port 80.
+sed -ri "s/^Listen 80$/Listen ${PORT}/" /etc/apache2/ports.conf
+sed -ri "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-available/000-default.conf
+
+mkdir -p \
+    storage/app/public \
+    storage/framework/cache \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs
+
+chown -R www-data:www-data storage bootstrap/cache
+
+# Runtime uploads use the local public disk. On Render this is ephemeral;
+# seeded catalog images are bundled into public/app instead.
+if [ ! -e public/storage ]; then
+    php artisan storage:link
+fi
+
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+
+exec apache2-foreground

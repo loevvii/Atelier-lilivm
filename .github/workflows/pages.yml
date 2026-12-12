@@ -50,15 +50,15 @@ jobs:
           fi
 
           npm run build:spa
-          test -f dist-spa/404.html
+          test -f public/app/404.html
 
           REPO_NAME="${GITHUB_REPOSITORY#*/}"
-          sed -i "s|__BASE_PATH__|/${REPO_NAME}/|g" dist-spa/404.html
+          sed -i "s|__BASE_PATH__|/${REPO_NAME}/|g" public/app/404.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist-spa
+          path: public/app
 
   deploy:
     environment:

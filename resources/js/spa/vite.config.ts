@@ -32,7 +32,7 @@ export default defineConfig({
         strictPort: true,
     },
     build: {
-        outDir: path.resolve(projectDir, 'dist-spa'),
+        outDir: path.resolve(projectDir, 'public/app'),
         emptyOutDir: true,
     },
 });

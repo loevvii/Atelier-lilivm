@@ -4,11 +4,11 @@ Atelier Lilivm is an independent artist's storefront for art prints, stickers, a
 
 - A Laravel 13 API backend with Sanctum bearer-token authentication.
 - A PostgreSQL schema for the catalog, carts, orders, and inventory.
-- An API-backed React 19 + TypeScript + Vite storefront in `resources/js/spa`, ready for GitHub Pages.
+- An API-backed React 19 + TypeScript + Vite storefront in `resources/js/spa`, built into `public/app` and served by Laravel on a single Render Docker service.
 - A lightweight Inertia + React local preview and Laravel-served admin area.
 - Automated Laravel feature tests, frontend type/lint checks, and GitHub Actions workflows.
 
-The standalone SPA is the customer-facing deployment target. The Inertia storefront remains a local preview; the Inertia admin pages are still available for Laravel session-based store management.
+The standalone SPA is the customer-facing deployment target at `/app`. The Inertia storefront remains at `/` as a local preview; the Inertia admin pages are still available at `/admin` with Laravel session authentication.
 
 ---
 
@@ -41,10 +41,11 @@ The standalone SPA is the customer-facing deployment target. The Inertia storefr
 - Admin product, collection, variant, inventory, and order APIs.
 - Admin product image upload with type/size validation and old-image cleanup.
 - Role-based authorization enforced by backend middleware.
-- CORS configuration for local development and a deployed frontend origin.
-- GitHub Pages deployment workflow with hash routing and a `404.html` fallback.
+- CORS configuration for local development and same-origin Render deployment.
+- Single Render Docker service configuration for Laravel + built SPA + PostgreSQL.
+- Optional GitHub Pages workflow with hash routing and a `404.html` fallback.
 - Seeders for the art storefront catalog and environment-driven administrator creation.
-- 118 backend feature tests, PHPStan, Pint, frontend lint/format checks, and TypeScript checks.
+- 126 backend feature tests, PHPStan, Pint, frontend lint/format checks, and TypeScript checks.
 
 ### Intentional MVP simplifications
 
@@ -177,14 +178,19 @@ Prices are stored as PostgreSQL decimals and displayed in the local placeholders
 | `FRONTEND_URL`                                                    | Deployed frontend **origin** allowed by CORS                  |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`                                   | Initial administrator consumed by `AdminUserSeeder`           |
 | `DB_CONNECTION`                                                   | `pgsql`                                                       |
-| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL connection                                         |
+| `DB_URL` / `DATABASE_URL`                                         | Full PostgreSQL URL; Render supplies this from its database   |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Alternative PostgreSQL connection fields                      |
+| `SANCTUM_STATEFUL_DOMAINS`                                        | Render hostname, without `https://`                           |
 | `SANCTUM_EXPIRATION`                                              | Optional bearer-token lifetime in minutes                     |
-| `SESSION_SECURE_COOKIE`                                           | Set to `true` when the backend is served over HTTPS           |
-| `LOG_LEVEL`                                                       | Use `warning` or `error` in production                        |
+| `SESSION_DRIVER`                                                  | `database` in production                                      |
+| `SESSION_SECURE_COOKIE`                                           | `true` on Render HTTPS                                        |
+| `CACHE_STORE`                                                     | `database` in production                                      |
+| `QUEUE_CONNECTION`                                                | `sync` unless a worker is added                               |
+| `LOG_CHANNEL` / `LOG_LEVEL`                                       | `stderr` / `info` in production                               |
 | `FILESYSTEM_DISK`                                                 | Default disk; product images explicitly use the `public` disk |
-| `VITE_API_URL`                                                    | Public API base URL for the standalone SPA                    |
+| `VITE_API_URL`                                                    | Public API base URL; use `/api` for the single Render service |
 
-Backend variables live in the root `.env`. Frontend variables live in `resources/js/spa/.env` (copy `resources/js/spa/.env.example`). `VITE_API_URL` is public and is embedded in the JavaScript bundle; never put secrets in a `VITE_*` variable.
+Backend variables live in the root `.env`. Frontend variables live in `resources/js/spa/.env` (copy `resources/js/spa/.env.example`). `VITE_API_URL` is public and is embedded in the JavaScript bundle; never put secrets in a `VITE_*` variable. Docker builds set `VITE_API_URL=/api` at build time.
 
 ### CORS
 
@@ -195,13 +201,14 @@ CORS is configured in `config/cors.php` for:
 - `http://127.0.0.1:5175`
 - The value of `FRONTEND_URL`, with a trailing slash normalized
 
-For a GitHub Pages frontend, set the origin only (no repository path):
+For the single Render service, `FRONTEND_URL` is the same origin as `APP_URL`:
 
 ```dotenv
-FRONTEND_URL=https://YOUR_USERNAME.github.io
+APP_URL=https://atelier-lilivm.onrender.com
+FRONTEND_URL=https://atelier-lilivm.onrender.com
 ```
 
-The API uses bearer tokens and does not rely on cross-site cookies, so `supports_credentials` is `false`.
+The SPA calls `/api` on its own origin, so CORS is not required for normal Render traffic; the explicit origin still covers local and optional separate-host setups. The API uses bearer tokens and does not rely on cross-site cookies, so `supports_credentials` is `false`.
 
 ---
 
@@ -491,7 +498,7 @@ resources/js/spa/public/images/products/placeholders/
 - `products.image` stores a repository marker such as `static:images/products/placeholders/art-print.svg`.
 - `Product::image_url` returns `/images/products/placeholders/art-print.svg`, and the API includes `image_source: "repository"`.
 - The SPA resolves `/images/products/...` against its Vite base path (`./`), so the files work under a Render static-site URL or a GitHub Pages repository subpath.
-- `npm run build:spa` copies `resources/js/spa/public/images/products` into `dist-spa`, so the images travel with the frontend build.
+- `npm run build:spa` copies `resources/js/spa/public/images/products` into `public/app`, so the images travel with the frontend build and the Docker image.
 - The Inertia preview serves the same files through `/images/products/{path}` (`ProductImageController`) so local admin and storefront pages do not depend on `storage:link`.
 
 ### Adding a product-specific image before deployment
@@ -520,7 +527,7 @@ resources/js/spa/public/images/products/placeholders/
 
     ```bash
     npm run build:spa
-    ls dist-spa/images/products/prints/quiet-bloom-a3-art-print.jpg
+    ls public/app/images/products/prints/quiet-bloom-a3-art-print.jpg
     ```
 
 4. Apply it to the database:
@@ -537,7 +544,7 @@ The seeder validates that the path starts with `static:images/products/` and tha
 
 If a product has no explicit `image` key, it uses its category placeholder. Re-seeding preserves a runtime-uploaded image for those products. To change the category placeholder mapping, update `ProductSeeder::placeholderImageFor()`.
 
-Building `dist-spa` alone is not enough — the source file must be committed. If you keep the same filename when replacing an image, use a cache-busting filename/version or purge the static host/CDN cache so visitors do not keep the old image.
+Building `public/app` alone is not enough — the source file must be committed and the Docker image rebuilt. If you keep the same filename when replacing an image, use a cache-busting filename/version or purge the static host/CDN cache so visitors do not keep the old image.
 
 ### Runtime admin uploads
 
@@ -603,7 +610,7 @@ php artisan test --compact
 
 Never point the test suite at production data. On Windows PowerShell, set the variables first or use your shell's syntax.
 
-Current backend coverage: **118 passing tests, 3 skipped, 634 assertions**. It includes:
+Current backend coverage: **126 passing tests, 3 skipped, 732 assertions**. It includes:
 
 - Registration, login, invalid credentials, logout, token revocation, expired/invalid tokens, protected routes, and password-hash exposure.
 - Admin role enforcement and prevention of customer role escalation.
@@ -633,6 +640,69 @@ The repository does not include a frontend unit-test runner. Frontend verificati
 ## Deployment notes
 
 These are preparation instructions. No external deployment, push, database, or paid service is performed by this repository's automation on your behalf.
+
+### Render single Docker service
+
+The target architecture is one Render Docker Web Service plus one Render PostgreSQL database.
+
+- Laravel API: `/api`
+- Built React SPA: `/app/`
+- Inertia preview: `/`
+- Inertia admin: `/admin`
+- Health check: `/up`
+
+The `Dockerfile` builds PHP 8.5 + Apache, installs Node 22, runs both frontend builds, and serves the Laravel `public/` directory. `npm run build:spa` now writes to `public/app`; the Docker image includes those files, so repository-managed product images do not depend on Render's filesystem.
+
+`render.yaml` defines the service, database, health check, and environment variables. Point Render at the repository and use the Docker runtime.
+
+Required variables:
+
+| Variable                   | Value                                                 |
+| -------------------------- | ----------------------------------------------------- |
+| `APP_ENV`                  | `production`                                          |
+| `APP_DEBUG`                | `false`                                               |
+| `APP_KEY`                  | generated by Render (`generateValue: true`)           |
+| `APP_URL`                  | `https://<service-name>.onrender.com`                 |
+| `FRONTEND_URL`             | same origin as `APP_URL`                              |
+| `DB_CONNECTION`            | `pgsql`                                               |
+| `DB_URL`                   | supplied from the Render PostgreSQL connection string |
+| `SESSION_DRIVER`           | `database`                                            |
+| `SESSION_SECURE_COOKIE`    | `true`                                                |
+| `CACHE_STORE`              | `database`                                            |
+| `QUEUE_CONNECTION`         | `sync`                                                |
+| `LOG_CHANNEL`              | `stderr`                                              |
+| `LOG_LEVEL`                | `info`                                                |
+| `SANCTUM_STATEFUL_DOMAINS` | `<service-name>.onrender.com` (no scheme)             |
+
+Render injects `PORT` automatically; the entrypoint rewrites Apache's listen port and starts `apache2-foreground`. Do not hardcode `PORT` or `8000` in production.
+
+Migrations run explicitly through Render's pre-deploy command:
+
+```bash
+php artisan migrate --force
+```
+
+This never resets existing data. Do not use `migrate:fresh` on Render.
+
+After the first deploy:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\AdminUserSeeder --force
+```
+
+Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in the Render dashboard before running that command. Seed catalog content only if the deployment should contain the demo products.
+
+Render dashboard steps:
+
+1. Create a Blueprint from `render.yaml`, or create a Docker Web Service from this repository with `Dockerfile` at the repo root.
+2. Create/attach the Render PostgreSQL database and confirm `DB_URL` is available.
+3. Set `APP_URL` and `FRONTEND_URL` to the final `https://...onrender.com` URL.
+4. Set `SANCTUM_STATEFUL_DOMAINS` to the hostname without `https://`.
+5. Keep the pre-deploy migration command enabled.
+6. Deploy, then verify `/up`, `/app/`, and `/api/test`.
+7. Seed the administrator (and optional catalog) from Render's shell.
+
+Render's free filesystem is ephemeral. Repository product images are baked into the image under `public/app`, but admin-uploaded images in `storage/app/public` can disappear after a redeploy. Use a persistent disk or object storage for durable runtime uploads; do not store uploads in the repository.
 
 ### Backend on PHP-compatible hosting
 
@@ -689,7 +759,7 @@ Required PHP extensions: `pdo_pgsql`, `mbstring`, `openssl`, `fileinfo`, `tokeni
 1. In GitHub, open **Settings > Pages** and set **Build and deployment > Source** to **GitHub Actions**.
 2. Create the repository variable `VITE_API_URL` under **Settings > Secrets and variables > Actions > Variables**, for example `https://api.example.com/api`. It is public build-time configuration, not a secret.
 3. Push to `main` or run the **deploy-pages** workflow manually.
-4. The workflow runs `npm ci`, lint/type checks, `npm run build:spa`, injects the repository base path into `dist-spa/404.html`, and deploys `dist-spa`.
+4. The workflow runs `npm ci`, lint/type checks, `npm run build:spa`, injects the repository base path into `public/app/404.html`, and deploys `public/app`.
 5. Set the backend `FRONTEND_URL` to the GitHub Pages origin (`https://YOUR_USERNAME.github.io`) so CORS permits the frontend.
 
 The SPA uses:
@@ -733,7 +803,7 @@ Then configure the backend environment and run `php artisan migrate --force`.
 
 - Frontend production build (`npm run build:spa`) succeeds.
 - TypeScript (`npm run types:check`), lint/format (`npm run check`), Pint, and PHPStan pass.
-- 118 Laravel tests pass with 3 skipped.
+- 126 Laravel tests pass with 3 skipped.
 - Migrations run cleanly on a fresh PostgreSQL database.
 - PostgreSQL connectivity, config/route/view caching, and `storage:link` were exercised locally.
 - Sanctum token revocation, admin authorization, checkout rollback, inventory deduction, image validation, and customer order ownership are covered by tests.
@@ -802,6 +872,7 @@ database/
   seeders/                            Admin, collections, products
 resources/js/
   spa/                                Standalone API-backed customer SPA
+  spa/public/images/products/         Repository-managed product images
   components/storefront/              Shared product cards, gallery, pagination
   layouts/                            Storefront and admin layouts
   pages/storefront/                   Inertia local preview pages
@@ -810,9 +881,13 @@ routes/
   api.php                             API routes
   storefront.php                      Local storefront routes
   admin.php                           Local admin routes
-  web.php                             Dashboard, settings, route includes
+  web.php                             SPA route, dashboard, settings, route includes
 tests/Feature/Api/                    API feature coverage
 tests/Feature/Web/                    Placeholder page smoke tests
+Dockerfile                            PHP 8.5 + Apache + Node production image
+docker/                               Apache vhost, PHP production ini, entrypoint
+render.yaml                           Render web service + PostgreSQL blueprint
+.dockerignore                         Docker build context exclusions
 ```
 
 ---
@@ -826,10 +901,10 @@ Phase 5 adds a separately deployable customer storefront in `resources/js/spa` a
 - **Backend:** Laravel API + PostgreSQL, with Sanctum bearer-token authentication.
 - **Customer frontend:** standalone React 19 + TypeScript + Vite app under `resources/js/spa`.
 - **Admin/local app:** the existing Inertia app remains for the Laravel admin pages and local development preview.
-- **Customer deployment:** `npm run build:spa` emits `dist-spa`, which can be published to GitHub Pages or another static host.
-- **Routing:** the standalone SPA uses hash routes (`#/shop`, `#/account/orders`) so GitHub Pages does not require a server-side 404 rewrite.
+- **Customer deployment:** `npm run build:spa` emits `public/app`; the Docker image serves it at `/app/`.
+- **Routing:** the standalone SPA uses hash routes (`#/shop`, `#/account/orders`), with a Laravel fallback for direct `/app/*` paths.
 
-The Inertia storefront cannot itself be deployed to GitHub Pages because it depends on Laravel web routes, session/CSRF handling, and Inertia responses. The standalone SPA is therefore the Phase 5 customer frontend. The Inertia storefront remains useful as a local preview and for the existing admin experience.
+The Inertia storefront remains at `/` as a local preview and for the admin experience. The standalone SPA is the customer-facing deployment target at `/app/`.
 
 ### Backend setup
 
@@ -840,7 +915,7 @@ php artisan db:seed --force
 php artisan serve --port=8000
 ```
 
-The seeders are idempotent. They provision the three collections, 14 placeholder products, 29 real product variants, six featured products, and the development administrator.
+The seeders are idempotent. They provision the three collections, 14 products with repository-managed images, 29 real product variants, six featured products, and the development administrator.
 
 Required backend environment variables:
 
@@ -858,7 +933,7 @@ DB_USERNAME=postgres
 DB_PASSWORD=
 ```
 
-For deployment, set `APP_ENV=production`, `APP_DEBUG=false`, a real `APP_URL`, HTTPS database/API settings, and `FRONTEND_URL` to the deployed frontend origin (for example `https://username.github.io`).
+For deployment, set `APP_ENV=production`, `APP_DEBUG=false`, and a real HTTPS `APP_URL`. For the single Render service, set `FRONTEND_URL` to the same origin and build the SPA with `VITE_API_URL=/api`.
 
 CORS allows local origins `http://localhost:5173`, `http://localhost:5175`, and `http://127.0.0.1:5175`, plus `FRONTEND_URL`. Authenticated API access uses bearer tokens rather than cross-site cookies, so `supports_credentials` remains `false`.
 
@@ -1004,35 +1079,35 @@ The SPA dev server runs at `http://localhost:5175` by default.
 Production build:
 
 ```bash
-VITE_API_URL=https://api.example.com/api npm run build:spa
+VITE_API_URL=/api npm run build:spa
 ```
 
-You can also copy `resources/js/spa/.env.example` to `resources/js/spa/.env` and set `VITE_API_URL` there; the SPA Vite config uses `envDir` at `resources/js/spa`.
+For the single Render service, use `/api` so the SPA calls the API on its own origin. The Docker build sets this automatically. You can also copy `resources/js/spa/.env.example` to `resources/js/spa/.env` and set `VITE_API_URL` there; the SPA Vite config uses `envDir` at `resources/js/spa`.
 
 The Vite SPA config uses:
 
-- `base: './'` for project-page compatibility under any repository subpath.
+- `base: './'` so assets work under `/app/`.
 - Hash routing, so refreshing `#/shop` or `#/account/orders` works without a server rewrite.
-- `resources/js/spa/public/404.html`, which redirects direct non-hash paths through GitHub Pages' 404 handling.
-- `resources/js/spa/vite.config.ts` for the standalone build and `dist-spa` output.
+- `resources/js/spa/vite.config.ts` for the standalone build and `public/app` output.
+- The Laravel `/app/{any?}` fallback redirects direct paths into the hash router; `/app/` serves the SPA index.
 
-Deployment is automated by `.github/workflows/pages.yml`. It fills the repository base path into `dist-spa/404.html`, uploads the artifact, and deploys to GitHub Pages. Set the backend `FRONTEND_URL` to the deployed origin.
+The optional `.github/workflows/pages.yml` workflow can still publish `public/app` to GitHub Pages. It injects the repository base path into `public/app/404.html` and uploads that directory.
 
-The SPA entry points are:
+For Render, open `https://<service-name>.onrender.com/app/`. The SPA entry points are:
 
-- `/` home
-- `#/shop`
-- `#/shop/{slug}`
-- `#/collections/{slug}`
-- `#/cart`
-- `#/checkout`
-- `#/order-confirmation?order={orderNumber}`
-- `#/account/login`
-- `#/account/register`
-- `#/account`
-- `#/account/orders`
-- `#/account/orders/{orderNumber}`
-- `#/account/details`
+- `/app/` home
+- `/app/#/shop`
+- `/app/#/shop/{slug}`
+- `/app/#/collections/{slug}`
+- `/app/#/cart`
+- `/app/#/checkout`
+- `/app/#/order-confirmation?order={orderNumber}`
+- `/app/#/account/login`
+- `/app/#/account/register`
+- `/app/#/account`
+- `/app/#/account/orders`
+- `/app/#/account/orders/{orderNumber}`
+- `/app/#/account/details`
 
 ### Tests
 

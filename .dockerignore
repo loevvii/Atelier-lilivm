@@ -1,0 +1,25 @@
+# Keep the build context small and never bake local secrets into the image.
+.git
+.github
+.dockerignore
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+resources/js/spa/.env
+dist-spa
+public/app
+public/build
+public/hot
+public/fonts-manifest.dev.json
+public/storage
+bootstrap/cache/*.php
+.phpunit.cache
+.phpunit.result.cache
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+!storage/app/public/.gitignore
