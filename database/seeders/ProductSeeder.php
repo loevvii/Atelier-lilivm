@@ -34,48 +34,54 @@ class ProductSeeder extends Seeder
             'honeyed-afternoon-holographic-sticker',
         ];
 
+        /** @var array<int, array<string, mixed>> $products */
         $products = [
             [
                 'category' => 'art-prints',
-                'name' => 'Moonlit Reverie — A4 Art Print',
-                'slug' => 'moonlit-reverie-a4-art-print',
-                'description' => 'A placeholder A4 art print from the Moonlit Reverie series. Replace this copy with final artwork details.',
+                'name' => 'I Miss You — A4 Art Print',
+                'slug' => 'i-miss-you-a4-art-print',
+                'image' => 'static:images/products/prints/i miss you.jpg',
+                'description' => 'An A4 art print of Vergiss with Lune.',
                 'product_type' => Product::TYPE_ART_PRINT,
                 'price' => 850.00,
                 'stock' => 24,
             ],
             [
                 'category' => 'art-prints',
-                'name' => 'Garden of Memories — A4 Art Print',
-                'slug' => 'garden-of-memories-a4-art-print',
-                'description' => 'A placeholder A4 art print inspired by a quiet garden of memories.',
+                'name' => 'boquet — A4 Art Print',
+                'slug' => 'boquet-a4-art-print',
+                'image' => 'static:images/products/prints/lissia_boquet.png',
+                'description' => 'An A4 art print of Lissia.',
                 'product_type' => Product::TYPE_ART_PRINT,
                 'price' => 850.00,
                 'stock' => 18,
             ],
             [
                 'category' => 'art-prints',
-                'name' => 'Starlit Conservatory — A3 Art Print',
-                'slug' => 'starlit-conservatory-a3-art-print',
-                'description' => 'A placeholder A3 art print of a conservatory under a star-filled sky.',
+                'name' => 'LOVE — A3 Art Print',
+                'slug' => 'love-a3-art-print',
+                'image' => 'static:images/products/prints/LOVE.png',
+                'description' => 'An A3 art print of Vergiss.',
                 'product_type' => Product::TYPE_ART_PRINT,
                 'price' => 1200.00,
                 'stock' => 15,
             ],
             [
                 'category' => 'art-prints',
-                'name' => 'Paper Moon — A5 Art Print',
-                'slug' => 'paper-moon-a5-art-print',
-                'description' => 'A small placeholder A5 art print featuring a paper moon motif.',
+                'name' => 'mina — A5 Art Print',
+                'slug' => 'mina-a5-art-print',
+                'image' => 'static:images/products/prints/minaphone.png',
+                'description' => 'A small A5 art print featuring mina from deadlock.',
                 'product_type' => Product::TYPE_ART_PRINT,
                 'price' => 550.00,
                 'stock' => 30,
             ],
             [
                 'category' => 'art-prints',
-                'name' => 'Quiet Bloom — A3 Art Print',
-                'slug' => 'quiet-bloom-a3-art-print',
-                'description' => 'A placeholder A3 art print built around a single quiet bloom.',
+                'name' => 'Sariah — A3 Art Print',
+                'slug' => 'sariah-a3-art-print',
+                'image' => 'static:images/products/prints/sariah.jpg',
+                'description' => 'A print of sariah.',
                 'product_type' => Product::TYPE_ART_PRINT,
                 'price' => 1200.00,
                 'stock' => 12,
@@ -190,15 +196,16 @@ class ProductSeeder extends Seeder
                 'is_featured' => in_array($seedProduct['slug'], $featuredSlugs, true),
             ]);
 
+            $hasExplicitImage = isset($seedProduct['image']);
+
             if (
-                ! $product->exists
+                $hasExplicitImage
+                || ! $product->exists
                 || $product->image === null
                 || $product->image === ''
                 || $product->isRepositoryImage()
             ) {
-                $product->image = $this->placeholderImageFor(
-                    $seedProduct['product_type'],
-                );
+                $product->image = $this->repositoryImageFor($seedProduct);
             }
 
             $product->save();
@@ -217,6 +224,38 @@ class ProductSeeder extends Seeder
             ->whereIn('slug', $obsoleteCategorySlugs)
             ->whereDoesntHave('products')
             ->delete();
+    }
+
+    /**
+     * Return the repository image for a seeded product.
+     *
+     * A product entry may provide an explicit `image` such as
+     * `static:images/products/prints/quiet-bloom-a3-art-print.jpg`.
+     * Without one, the category placeholder is used.
+     *
+     * @param  array<string, mixed>  $seedProduct
+     */
+    private function repositoryImageFor(array $seedProduct): string
+    {
+        $image = $seedProduct['image']
+            ?? $this->placeholderImageFor((string) $seedProduct['product_type']);
+
+        if (! is_string($image) || ! str_starts_with($image, 'static:images/products/')) {
+            throw new RuntimeException(
+                "Product [{$seedProduct['slug']}] must use a static:images/products/... image.",
+            );
+        }
+
+        $relativePath = substr($image, strlen('static:'));
+        $publicPath = resource_path('js/spa/public/'.$relativePath);
+
+        if (! is_file($publicPath)) {
+            throw new RuntimeException(
+                "Missing repository image [{$relativePath}] for product [{$seedProduct['slug']}].",
+            );
+        }
+
+        return $image;
     }
 
     /**

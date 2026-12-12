@@ -16,7 +16,7 @@ test('the database seeder provisions the storefront catalog and admin', function
         ->and(Product::query()->count())->toBe(14)
         ->and(ProductVariant::query()->count())->toBe(29)
         ->and(Product::query()->whereNull('image')->count())->toBe(0)
-        ->and(Product::query()->where('image', 'like', 'static:images/products/placeholders/%')->count())->toBe(14)
+        ->and(Product::query()->where('image', 'like', 'static:images/products/%')->count())->toBe(14)
         ->and(Product::query()->where('is_featured', true)->count())->toBe(6)
         ->and(Product::query()->whereHas('category', fn ($query) => $query->where('slug', 'enamel-pins'))->count())->toBe(4)
         ->and(Product::query()->where('product_type', Product::TYPE_PIN)->count())->toBe(4);
@@ -30,7 +30,7 @@ test('the database seeder can run more than once', function () {
         ->and(Product::query()->count())->toBe(14)
         ->and(ProductVariant::query()->count())->toBe(29)
         ->and(Product::query()->whereNull('image')->count())->toBe(0)
-        ->and(Product::query()->where('image', 'like', 'static:images/products/placeholders/%')->count())->toBe(14)
+        ->and(Product::query()->where('image', 'like', 'static:images/products/%')->count())->toBe(14)
         ->and(Product::query()->where('is_featured', true)->count())->toBe(6)
         ->and(User::query()->where('email', 'admin@atelier-lilivm.test')->count())->toBe(1);
 });

@@ -494,13 +494,50 @@ resources/js/spa/public/images/products/placeholders/
 - `npm run build:spa` copies `resources/js/spa/public/images/products` into `dist-spa`, so the images travel with the frontend build.
 - The Inertia preview serves the same files through `/images/products/{path}` (`ProductImageController`) so local admin and storefront pages do not depend on `storage:link`.
 
-Replace a repository-managed image by overwriting the file in `resources/js/spa/public/images/products/placeholders/`, committing it, and redeploying the static site. Building `dist-spa` is not enough — the source file must be committed. If you keep the same filename, use a cache-busting filename/version or purge the static host/CDN cache so visitors do not keep the old image. To add a new placeholder or change the category mapping, update `ProductSeeder::placeholderImageFor()` and run:
+### Adding a product-specific image before deployment
 
-```bash
-php artisan db:seed --class=Database\\Seeders\\ProductSeeder --force
-```
+1. Save the image inside the SPA public tree, for example:
 
-Every new seeded product gets the placeholder for its `product_type`; re-seeding preserves a runtime-uploaded image on an existing product.
+    ```text
+    resources/js/spa/public/images/products/prints/quiet-bloom-a3-art-print.jpg
+    ```
+
+    Use a lower-case, slug-like filename. JPG, PNG, WebP, and SVG all work for repository-managed images.
+
+2. Add an explicit `image` key to that product's entry in `database/seeders/ProductSeeder.php`:
+
+    ```php
+    [
+        'category' => 'art-prints',
+        'name' => 'Quiet Bloom — A3 Art Print',
+        'slug' => 'quiet-bloom-a3-art-print',
+        'image' => 'static:images/products/prints/quiet-bloom-a3-art-print.jpg',
+        // ...
+    ],
+    ```
+
+3. Build the SPA and confirm the file is included:
+
+    ```bash
+    npm run build:spa
+    ls dist-spa/images/products/prints/quiet-bloom-a3-art-print.jpg
+    ```
+
+4. Apply it to the database:
+
+    ```bash
+    php artisan db:seed --class=Database\\Seeders\\ProductSeeder --force
+    ```
+
+    A fresh deployment database receives the image through seeding. On an existing database, an explicit `image` key overrides a previous runtime upload for that seeded product.
+
+5. Commit both the image file and the seeder change, then redeploy the static frontend and run the seeder on the backend database.
+
+The seeder validates that the path starts with `static:images/products/` and that the file exists under `resources/js/spa/public/`; it stops with a clear error if either check fails.
+
+If a product has no explicit `image` key, it uses its category placeholder. Re-seeding preserves a runtime-uploaded image for those products. To change the category placeholder mapping, update `ProductSeeder::placeholderImageFor()`.
+
+Building `dist-spa` alone is not enough — the source file must be committed. If you keep the same filename when replacing an image, use a cache-busting filename/version or purge the static host/CDN cache so visitors do not keep the old image.
 
 ### Runtime admin uploads
 

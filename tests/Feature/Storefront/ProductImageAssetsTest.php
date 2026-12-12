@@ -2,26 +2,30 @@
 
 use App\Models\Product;
 use Database\Seeders\ProductSeeder;
+use ReflectionMethod;
 
-test('all seeded products use repository-managed placeholder images', function () {
+test('all seeded products use valid repository-managed images', function () {
     $this->seed();
 
     $products = Product::query()->get();
-    $expectedFileByType = [
-        Product::TYPE_ART_PRINT => 'art-print',
-        Product::TYPE_STICKER => 'sticker',
-        Product::TYPE_PIN => 'pin',
+    $expectedArtwork = [
+        'i-miss-you-a4-art-print' => 'static:images/products/prints/i miss you.jpg',
+        'boquet-a4-art-print' => 'static:images/products/prints/lissia_boquet.png',
+        'love-a3-art-print' => 'static:images/products/prints/LOVE.png',
+        'mina-a5-art-print' => 'static:images/products/prints/minaphone.png',
+        'sariah-a3-art-print' => 'static:images/products/prints/sariah.jpg',
     ];
 
     expect($products)->toHaveCount(14);
 
     foreach ($products as $product) {
-        $expectedFile = 'static:images/products/placeholders/'.$expectedFileByType[$product->product_type].'.svg';
-        $expectedUrl = '/images/products/placeholders/'.$expectedFileByType[$product->product_type].'.svg';
+        expect($product->image)->toStartWith('static:images/products/')
+            ->and($product->image_url)->toStartWith('/images/products/')
+            ->and(is_file(resource_path('js/spa/public'.$product->image_url)))->toBeTrue();
+    }
 
-        expect($product->image)->toBe($expectedFile)
-            ->and($product->image_url)->toBe($expectedUrl)
-            ->and(is_file(resource_path('js/spa/public'.$expectedUrl)))->toBeTrue();
+    foreach ($expectedArtwork as $slug => $image) {
+        expect($products->firstWhere('slug', $slug)?->image)->toBe($image);
     }
 });
 
@@ -35,18 +39,50 @@ test('the catalog API distinguishes repository-managed and uploaded images', fun
 
     foreach ($products as $product) {
         expect($product['image_source'])->toBe('repository')
-            ->and($product['image_url'])->toStartWith('/images/products/placeholders/');
+            ->and($product['image_url'])->toStartWith('/images/products/');
     }
+
+    expect(collect($products)->firstWhere('slug', 'love-a3-art-print')['image_url'])
+        ->toBe('/images/products/prints/LOVE.png');
 });
 
 test('the Inertia preview route serves repository product images', function () {
     $response = $this->get('/images/products/placeholders/art-print.svg')->assertOk();
 
     expect($response->headers->get('Content-Type'))->toContain('image/svg+xml');
+
+    $this->get('/images/products/prints/sariah.jpg')->assertOk();
+    $this->get('/images/products/prints/i%20miss%20you.jpg')->assertOk();
 });
 
 test('the preview route rejects path traversal', function () {
     $this->get('/images/products/../404.html')->assertNotFound();
+});
+
+test('the seeder accepts an explicit repository image and rejects invalid paths', function () {
+    $seeder = new ProductSeeder;
+    $method = new ReflectionMethod($seeder, 'repositoryImageFor');
+    $method->setAccessible(true);
+
+    $image = 'static:images/products/placeholders/pin.svg';
+
+    expect($method->invoke($seeder, [
+        'slug' => 'test-product',
+        'product_type' => Product::TYPE_PIN,
+        'image' => $image,
+    ]))->toBe($image);
+
+    expect(fn () => $method->invoke($seeder, [
+        'slug' => 'missing-product',
+        'product_type' => Product::TYPE_PIN,
+        'image' => 'static:images/products/missing.svg',
+    ]))->toThrow(RuntimeException::class);
+
+    expect(fn () => $method->invoke($seeder, [
+        'slug' => 'invalid-product',
+        'product_type' => Product::TYPE_PIN,
+        'image' => '/tmp/not-allowed.svg',
+    ]))->toThrow(RuntimeException::class);
 });
 
 test('reseeding preserves a runtime-uploaded product image', function () {
