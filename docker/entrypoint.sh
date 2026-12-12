@@ -23,6 +23,12 @@ if [ ! -e public/storage ]; then
     php artisan storage:link
 fi
 
+# Safe, non-destructive migrations. This replaces Render pre-deploy commands
+# on plans that do not support them. Never uses migrate:fresh or migrate:refresh.
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    php artisan migrate --force
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

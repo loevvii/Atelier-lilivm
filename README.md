@@ -186,6 +186,7 @@ Prices are stored as PostgreSQL decimals and displayed in the local placeholders
 | `SESSION_SECURE_COOKIE`                                           | `true` on Render HTTPS                                        |
 | `CACHE_STORE`                                                     | `database` in production                                      |
 | `QUEUE_CONNECTION`                                                | `sync` unless a worker is added                               |
+| `RUN_MIGRATIONS`                                                  | `true` unless migrations are run elsewhere                    |
 | `LOG_CHANNEL` / `LOG_LEVEL`                                       | `stderr` / `info` in production                               |
 | `FILESYSTEM_DISK`                                                 | Default disk; product images explicitly use the `public` disk |
 | `VITE_API_URL`                                                    | Public API base URL; use `/api` for the single Render service |
@@ -676,13 +677,13 @@ Required variables:
 
 Render injects `PORT` automatically; the entrypoint rewrites Apache's listen port and starts `apache2-foreground`. Do not hardcode `PORT` or `8000` in production.
 
-Migrations run explicitly through Render's pre-deploy command:
+Migrations run automatically from `docker/entrypoint.sh` on every container start:
 
 ```bash
 php artisan migrate --force
 ```
 
-This never resets existing data. Do not use `migrate:fresh` on Render.
+This is non-destructive and never resets existing data. It replaces Render pre-deploy commands on plans that do not support them. Set `RUN_MIGRATIONS=false` only if you move migrations to another deployment step. Never use `migrate:fresh` or `migrate:refresh` on Render.
 
 After the first deploy:
 
@@ -698,7 +699,7 @@ Render dashboard steps:
 2. Create/attach the Render PostgreSQL database and confirm `DB_URL` is available.
 3. Set `APP_URL` and `FRONTEND_URL` to the final `https://...onrender.com` URL.
 4. Set `SANCTUM_STATEFUL_DOMAINS` to the hostname without `https://`.
-5. Keep the pre-deploy migration command enabled.
+5. No pre-deploy command is required; the entrypoint runs `php artisan migrate --force` before Apache starts.
 6. Deploy, then verify `/up`, `/app/`, and `/api/test`.
 7. Seed the administrator (and optional catalog) from Render's shell.
 
