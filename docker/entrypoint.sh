@@ -35,6 +35,12 @@ if [ "${SEED_ADMIN:-false}" = "true" ]; then
     php artisan app:provision-admin
 fi
 
+# Optional first-run demo catalog seed. The command is a no-op once any
+# product exists, so it cannot repeatedly overwrite edited catalog data.
+if [ "${SEED_CATALOG:-false}" = "true" ]; then
+    php artisan app:seed-catalog
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

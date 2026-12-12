@@ -45,7 +45,7 @@ The standalone SPA is the customer-facing deployment target at `/app`. The Inert
 - Single Render Docker service configuration for Laravel + built SPA + PostgreSQL.
 - Optional GitHub Pages workflow with hash routing and a `404.html` fallback.
 - Seeders for the art storefront catalog and environment-driven administrator creation.
-- 129 backend feature tests, PHPStan, Pint, frontend lint/format checks, and TypeScript checks.
+- 131 backend feature tests, PHPStan, Pint, frontend lint/format checks, and TypeScript checks.
 
 ### Intentional MVP simplifications
 
@@ -188,6 +188,7 @@ Prices are stored as PostgreSQL decimals and displayed in the local placeholders
 | `QUEUE_CONNECTION`                                                | `sync` unless a worker is added                               |
 | `RUN_MIGRATIONS`                                                  | `true` unless migrations are run elsewhere                    |
 | `SEED_ADMIN`                                                      | `true` to create the initial admin without Shell access       |
+| `SEED_CATALOG`                                                    | `true` to seed the demo catalog when products are empty       |
 | `LOG_CHANNEL` / `LOG_LEVEL`                                       | `stderr` / `info` in production                               |
 | `FILESYSTEM_DISK`                                                 | Default disk; product images explicitly use the `public` disk |
 | `VITE_API_URL`                                                    | Public API base URL; use `/api` for the single Render service |
@@ -612,7 +613,7 @@ php artisan test --compact
 
 Never point the test suite at production data. On Windows PowerShell, set the variables first or use your shell's syntax.
 
-Current backend coverage: **129 passing tests, 3 skipped, 743 assertions**. It includes:
+Current backend coverage: **131 passing tests, 3 skipped, 754 assertions**. It includes:
 
 - Registration, login, invalid credentials, logout, token revocation, expired/invalid tokens, protected routes, and password-hash exposure.
 - Admin role enforcement and prevention of customer role escalation.
@@ -676,6 +677,7 @@ Required variables:
 | `LOG_LEVEL`                | `info`                                                |
 | `SANCTUM_STATEFUL_DOMAINS` | `<service-name>.onrender.com` (no scheme)             |
 | `SEED_ADMIN`               | `true` on first deploy to create the administrator    |
+| `SEED_CATALOG`             | `true` on first deploy to seed the demo catalog       |
 
 Render injects `PORT` automatically; the entrypoint rewrites Apache's listen port and starts `apache2-foreground`. Do not hardcode `PORT` or `8000` in production.
 
@@ -719,7 +721,7 @@ Render dashboard steps:
 4. Set `SANCTUM_STATEFUL_DOMAINS` to the hostname without `https://`.
 5. No pre-deploy command is required; the entrypoint runs `php artisan migrate --force` before Apache starts.
 6. Deploy, then verify `/up`, `/app/`, and `/api/test`.
-7. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `SEED_ADMIN=true` to provision the administrator during startup; no Shell is required.
+7. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SEED_ADMIN=true`, and `SEED_CATALOG=true` to provision the administrator and demo catalog during startup; no Shell is required. The catalog command does nothing once any product exists.
 
 Render's free filesystem is ephemeral. Repository product images are baked into the image under `public/app`, but admin-uploaded images in `storage/app/public` can disappear after a redeploy. Use a persistent disk or object storage for durable runtime uploads; do not store uploads in the repository.
 
@@ -822,7 +824,7 @@ Then configure the backend environment and run `php artisan migrate --force`.
 
 - Frontend production build (`npm run build:spa`) succeeds.
 - TypeScript (`npm run types:check`), lint/format (`npm run check`), Pint, and PHPStan pass.
-- 129 Laravel tests pass with 3 skipped.
+- 131 Laravel tests pass with 3 skipped.
 - Migrations run cleanly on a fresh PostgreSQL database.
 - PostgreSQL connectivity, config/route/view caching, and `storage:link` were exercised locally.
 - Sanctum token revocation, admin authorization, checkout rollback, inventory deduction, image validation, and customer order ownership are covered by tests.

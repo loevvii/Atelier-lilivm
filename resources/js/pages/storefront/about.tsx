@@ -9,7 +9,7 @@ export default function About() {
             <div className="mx-auto max-w-4xl px-6 py-12">
                 <PlaceholderPanel
                     title="About the artist"
-                    description="Editable artist biography placeholder. Replace this text with approved background information, the artist's process, and studio notes."
+                    description="Hi, I'm LILIVM, a digital artist specializing in illustrations and character design. I'm currently trying to make a living from my art and I hope you enjoy my work!"
                 >
                     <div className="space-y-6 text-sm leading-7 text-[#6f6558]">
                         <section>
@@ -17,9 +17,7 @@ export default function About() {
                                 The practice
                             </h2>
                             <p className="mt-2">
-                                Placeholder paragraph about the artist's work,
-                                materials, and recurring themes. Do not publish
-                                invented personal details.
+                                Usually uses digital mediums. Specifically Clip Studio Paint and Photoshop.
                             </p>
                         </section>
                         <section>
@@ -27,9 +25,7 @@ export default function About() {
                                 The atelier
                             </h2>
                             <p className="mt-2">
-                                Placeholder paragraph about where the work is
-                                made and how small-batch pieces are prepared and
-                                packed.
+                                My Bedroom.
                             </p>
                         </section>
                         <section>
@@ -37,9 +33,7 @@ export default function About() {
                                 The collections
                             </h2>
                             <p className="mt-2">
-                                Placeholder paragraph describing the art print,
-                                sticker, and enamel pin collections. Replace
-                                with the artist's own words.
+                                We use High-quality paper and materials for our prints, stickers, and enamel pins. Each piece is carefully crafted to ensure the best quality for our customers.
                             </p>
                         </section>
                     </div>

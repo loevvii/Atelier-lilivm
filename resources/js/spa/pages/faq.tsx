@@ -4,19 +4,19 @@ import { Link } from '@/spa/router';
 const questions = [
     {
         question: 'How is my order processed?',
-        answer: 'Checkout is simulated for this portfolio build. The Laravel API creates an order, stores item snapshots, and deducts the selected variant stock, but no payment is processed.',
+        answer: 'Once you complete checkout, your order is sent to the studio for production and packed within 3–5 business days.',
     },
     {
         question: 'How much is shipping?',
-        answer: 'Shipping is not calculated in this demo. Delivery is arranged separately after an order is placed.',
+        answer: 'Shipping rates are calculated at checkout based on your delivery location and print size.',
     },
     {
         question: 'Can I return an item?',
-        answer: "Return and exchange details are intentionally left as editable placeholders. Add the studio's final policy here.",
+        answer: "Because prints are made to order, all sales are final unless your item arrives damaged or defective.",
     },
     {
         question: 'How do I contact the studio?',
-        answer: "Add the studio's preferred contact channel on the contact page. No real contact information is invented for this demo.",
+        answer: "You can reach us anytime through the form on our Contact page or by emailing art.lilivm@email.com.",
     },
 ];
 

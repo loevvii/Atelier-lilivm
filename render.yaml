@@ -42,6 +42,8 @@ services:
             sync: false
           - key: SEED_ADMIN
             sync: false
+          - key: SEED_CATALOG
+            sync: false
 
 databases:
     - name: atelier-lilivm-db
