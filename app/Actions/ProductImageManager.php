@@ -27,7 +27,7 @@ class ProductImageManager
      */
     public function delete(?string $path): void
     {
-        if ($path === null || $path === '') {
+        if ($path === null || $path === '' || str_starts_with($path, 'static:')) {
             return;
         }
 

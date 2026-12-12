@@ -36,6 +36,7 @@ export type ApiProduct = {
     price: string;
     stock: number;
     image_url: string | null;
+    image_source: 'repository' | 'upload' | null;
     is_active: boolean;
     is_featured: boolean;
     has_variants?: boolean;

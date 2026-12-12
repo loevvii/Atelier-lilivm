@@ -105,11 +105,25 @@ class Product extends Model
      */
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(
-            fn (): ?string => $this->image
-                ? url(Storage::disk('public')->url($this->image))
-                : null,
-        );
+        return Attribute::get(function (): ?string {
+            if ($this->image === null || $this->image === '') {
+                return null;
+            }
+
+            if ($this->isRepositoryImage()) {
+                return '/'.ltrim(substr($this->image, strlen('static:')), '/');
+            }
+
+            return url(Storage::disk('public')->url($this->image));
+        });
+    }
+
+    /**
+     * Determine whether the image is bundled with the frontend build.
+     */
+    public function isRepositoryImage(): bool
+    {
+        return str_starts_with((string) $this->image, 'static:');
     }
 
     /**

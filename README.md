@@ -476,13 +476,42 @@ curl -X PATCH http://localhost:8000/api/admin/orders/1 \
 
 ## Product images
 
+### Repository-managed catalog images
+
+Initial seeded products use small, committed SVG placeholders instead of runtime uploads:
+
+```text
+resources/js/spa/public/images/products/placeholders/
+  art-print.svg
+  sticker.svg
+  pin.svg
+```
+
+- Art prints use `art-print.svg`, stickers use `sticker.svg`, and enamel pins use `pin.svg`.
+- `products.image` stores a repository marker such as `static:images/products/placeholders/art-print.svg`.
+- `Product::image_url` returns `/images/products/placeholders/art-print.svg`, and the API includes `image_source: "repository"`.
+- The SPA resolves `/images/products/...` against its Vite base path (`./`), so the files work under a Render static-site URL or a GitHub Pages repository subpath.
+- `npm run build:spa` copies `resources/js/spa/public/images/products` into `dist-spa`, so the images travel with the frontend build.
+- The Inertia preview serves the same files through `/images/products/{path}` (`ProductImageController`) so local admin and storefront pages do not depend on `storage:link`.
+
+Replace a repository-managed image by overwriting the file in `resources/js/spa/public/images/products/placeholders/`, committing it, and redeploying the static site. Building `dist-spa` is not enough — the source file must be committed. If you keep the same filename, use a cache-busting filename/version or purge the static host/CDN cache so visitors do not keep the old image. To add a new placeholder or change the category mapping, update `ProductSeeder::placeholderImageFor()` and run:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\ProductSeeder --force
+```
+
+Every new seeded product gets the placeholder for its `product_type`; re-seeding preserves a runtime-uploaded image on an existing product.
+
+### Runtime admin uploads
+
 - Admin product create/update accepts a multipart `image` field.
-- Allowed types: JPG, JPEG, PNG, WebP.
-- Maximum size: 5 MB.
-- Files are stored on the `public` disk under `products/`.
-- Run `php artisan storage:link` so `public/storage` serves uploaded files.
-- `ProductResource` returns an `image_url` built from the public disk and `APP_URL`.
-- Replacing or deleting a product deletes its previous image file.
+- Allowed types: JPG, JPEG, PNG, WebP; maximum 5 MB.
+- Uploads are stored on the `public` disk under `products/` and served as absolute `/storage/products/...` URLs via `APP_URL`.
+- The API returns `image_source: "upload"` for these images.
+- Run `php artisan storage:link` so uploaded files are publicly reachable.
+- Replacing or deleting a product deletes its previous uploaded file, but repository-managed placeholders are never deleted from the repository.
+- Uploads are **not** copied into the repository and are **not** part of the SPA build.
+- Render's free filesystem is ephemeral: uploads can disappear after a restart or redeploy. For durable runtime uploads, attach a persistent disk or switch the disk configuration to object storage. Do not rely on the free filesystem for production uploads.
 - Use object storage later by changing the disk configuration; the model stores only the path.
 
 ---
@@ -689,7 +718,7 @@ The automated DOM check reported 0 images without `alt`, 0 unlabeled form fields
 
 - Product and gallery images now use `loading="lazy"` and `decoding="async"` where appropriate.
 - The production SPA bundle is approximately 462 KB JavaScript (129 KB gzip) plus 39 KB CSS (8 KB gzip).
-- `public/images/homepage/hero.png` remains about 31 MB; compress it and consider WebP/AVIF plus responsive `srcset` before a high-traffic launch.
+- `public/images/homepage/hero.jpg` is about 5.3 MB; consider WebP/AVIF plus responsive `srcset` for further optimization.
 
 **Prepared but not executed**
 

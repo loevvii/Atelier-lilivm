@@ -69,11 +69,19 @@ export function assetUrl(path: string | null): string | null {
         return null;
     }
 
-    if (/^https?:\/\//i.test(path)) {
+    if (/^(https?:|blob:|data:)/i.test(path)) {
         return path;
     }
 
-    return `${API_ORIGIN}/${path.replace(/^\/+/, '')}`;
+    const normalizedPath = path.replace(/^\/+/, '');
+
+    // Repository-managed product images live in the SPA build, not on the
+    // Laravel host. Resolve them against the deployed Pages base path.
+    if (normalizedPath.startsWith('images/products/')) {
+        return `${import.meta.env.BASE_URL}${normalizedPath}`;
+    }
+
+    return `${API_ORIGIN}/${normalizedPath}`;
 }
 
 export function buildQuery(

@@ -5,6 +5,7 @@ import {
     adminLabelClass,
 } from '@/spa/admin/components/admin-ui';
 import type { AdminProductValues, AdminVariantValues } from '@/spa/admin/types';
+import { assetUrl } from '@/spa/services/api';
 import type { ApiCategory, ApiProduct } from '@/spa/types';
 
 type Props = {
@@ -55,7 +56,7 @@ export function ProductForm({
         {},
     );
     const [imagePreview, setImagePreview] = useState<string | null>(
-        product?.image_url ?? null,
+        assetUrl(product?.image_url ?? null),
     );
 
     useEffect(() => {
@@ -125,7 +126,7 @@ export function ProductForm({
 
         if (!file) {
             setValues((current) => ({ ...current, image: null }));
-            setImagePreview(product?.image_url ?? null);
+            setImagePreview(assetUrl(product?.image_url ?? null));
 
             return;
         }
@@ -447,8 +448,20 @@ export function ProductForm({
                     )}
                 </div>
 
-                {product?.image_url ? (
+                {product?.image_source === 'repository' ? (
                     <p className="mt-3 text-xs leading-5 text-atelier-muted">
+                        Bundled with the SPA build. Uploading a new file
+                        replaces it only in this database.
+                    </p>
+                ) : product?.image_source === 'upload' ? (
+                    <p className="mt-3 text-xs leading-5 text-atelier-muted">
+                        Uploaded at runtime. On hosts with an ephemeral
+                        filesystem, this file may disappear after a redeploy.
+                    </p>
+                ) : null}
+
+                {product?.image_url ? (
+                    <p className="mt-1 text-xs leading-5 text-atelier-muted">
                         Leave the file input empty to keep the current image.
                     </p>
                 ) : null}

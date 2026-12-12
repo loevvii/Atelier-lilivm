@@ -167,29 +167,41 @@ class ProductSeeder extends Seeder
             ->whereIn('slug', array_values(array_unique(array_column($products, 'category'))))
             ->pluck('id', 'slug');
 
-        foreach ($products as $product) {
-            $categoryId = $categoryIds->get($product['category']);
+        foreach ($products as $seedProduct) {
+            $categoryId = $categoryIds->get($seedProduct['category']);
 
             if ($categoryId === null) {
                 throw new RuntimeException(
-                    "Missing category [{$product['category']}] for product [{$product['slug']}].",
+                    "Missing category [{$seedProduct['category']}] for product [{$seedProduct['slug']}].",
                 );
             }
 
-            Product::updateOrCreate(
-                ['slug' => $product['slug']],
-                [
-                    'category_id' => $categoryId,
-                    'name' => $product['name'],
-                    'slug' => $product['slug'],
-                    'description' => $product['description'],
-                    'product_type' => $product['product_type'],
-                    'price' => $product['price'],
-                    'stock' => $product['stock'],
-                    'is_active' => true,
-                    'is_featured' => in_array($product['slug'], $featuredSlugs, true),
-                ],
-            );
+            $product = Product::query()->firstOrNew(['slug' => $seedProduct['slug']]);
+
+            $product->fill([
+                'category_id' => $categoryId,
+                'name' => $seedProduct['name'],
+                'slug' => $seedProduct['slug'],
+                'description' => $seedProduct['description'],
+                'product_type' => $seedProduct['product_type'],
+                'price' => $seedProduct['price'],
+                'stock' => $seedProduct['stock'],
+                'is_active' => true,
+                'is_featured' => in_array($seedProduct['slug'], $featuredSlugs, true),
+            ]);
+
+            if (
+                ! $product->exists
+                || $product->image === null
+                || $product->image === ''
+                || $product->isRepositoryImage()
+            ) {
+                $product->image = $this->placeholderImageFor(
+                    $seedProduct['product_type'],
+                );
+            }
+
+            $product->save();
         }
 
         $obsoleteCategorySlugs = [
@@ -205,5 +217,22 @@ class ProductSeeder extends Seeder
             ->whereIn('slug', $obsoleteCategorySlugs)
             ->whereDoesntHave('products')
             ->delete();
+    }
+
+    /**
+     * Return the repository-managed placeholder for a product type.
+     */
+    private function placeholderImageFor(string $productType): string
+    {
+        $placeholder = match ($productType) {
+            Product::TYPE_ART_PRINT => 'art-print',
+            Product::TYPE_STICKER => 'sticker',
+            Product::TYPE_PIN => 'pin',
+            default => throw new RuntimeException(
+                "Unsupported product type [{$productType}].",
+            ),
+        };
+
+        return 'static:images/products/placeholders/'.$placeholder.'.svg';
     }
 }

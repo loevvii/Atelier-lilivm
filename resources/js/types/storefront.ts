@@ -16,6 +16,7 @@ export type Product = {
     price: string;
     stock: number;
     image_url: string | null;
+    image_source?: 'repository' | 'upload' | null;
     is_active: boolean;
     created_at: string;
     updated_at: string;

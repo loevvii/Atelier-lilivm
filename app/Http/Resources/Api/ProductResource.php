@@ -38,6 +38,9 @@ class ProductResource extends JsonResource
             'price' => number_format((float) $price, 2, '.', ''),
             'stock' => (int) $stock,
             'image_url' => $this->image_url,
+            'image_source' => $this->image === null
+                ? null
+                : ($this->isRepositoryImage() ? 'repository' : 'upload'),
             'is_active' => $this->is_active,
             'is_featured' => $this->is_featured,
             'has_variants' => $hasVariants,

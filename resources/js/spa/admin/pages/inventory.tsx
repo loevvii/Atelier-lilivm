@@ -13,6 +13,7 @@ import {
     getAdminProducts,
     updateAdminProductStock,
 } from '@/spa/services/admin';
+import { assetUrl } from '@/spa/services/api';
 import type { ApiProduct } from '@/spa/types';
 
 const LOW_STOCK_THRESHOLD = 5;
@@ -90,7 +91,7 @@ function InventoryRow({
                     <div className="h-10 w-10 shrink-0 overflow-hidden border border-atelier-border bg-atelier-bg">
                         {product.image_url ? (
                             <img
-                                src={product.image_url}
+                                src={assetUrl(product.image_url) ?? undefined}
                                 alt={product.name}
                                 className="h-full w-full object-cover"
                             />

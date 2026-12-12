@@ -18,6 +18,7 @@ import {
     getAdminCategories,
     getAdminProducts,
 } from '@/spa/services/admin';
+import { assetUrl } from '@/spa/services/api';
 import type { ApiCategory, ApiProduct, Paginated } from '@/spa/types';
 
 type SortOption = NonNullable<AdminProductFilters['sort']>;
@@ -322,7 +323,9 @@ export default function AdminProductsPage() {
                                                     {product.image_url ? (
                                                         <img
                                                             src={
-                                                                product.image_url
+                                                                assetUrl(
+                                                                    product.image_url,
+                                                                ) ?? undefined
                                                             }
                                                             alt={product.name}
                                                             className="h-full w-full object-cover"

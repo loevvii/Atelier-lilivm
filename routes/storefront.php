@@ -1,8 +1,13 @@
 <?php
 
+use App\Http\Controllers\Web\ProductImageController;
 use App\Http\Controllers\Web\StorefrontController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+
+Route::get('/images/products/{path}', ProductImageController::class)
+    ->where('path', '.*')
+    ->name('product-images.show');
 
 Route::get('/', [StorefrontController::class, 'home'])->name('home');
 Route::get('/shop', [StorefrontController::class, 'shop'])->name('shop');

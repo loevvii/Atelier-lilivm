@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" role="img" aria-label="Art print artwork placeholder">
+    <rect width="800" height="1000" fill="#f3efe7" />
+    <rect x="104" y="112" width="592" height="736" fill="#faf8f3" stroke="#1f1f1f" stroke-width="4" />
+    <circle cx="400" cy="410" r="132" fill="#d9d2c6" />
+    <path d="M176 700C286 604 514 604 624 700" fill="none" stroke="#1f1f1f" stroke-width="4" />
+    <path d="M176 736C286 640 514 640 624 736" fill="none" stroke="#b8afa0" stroke-width="2" />
+    <text x="400" y="902" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="8" fill="#1f1f1f">ART PRINT</text>
+    <text x="400" y="944" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" letter-spacing="6" fill="#7a746a">ARTWORK PLACEHOLDER</text>
+</svg>
