@@ -60,7 +60,7 @@ export const storefrontContent: StorefrontContent = {
             label: 'About the artist',
             href: '/about',
         },
-        image: '/images/homepage/hero.png',
+        image: '/images/homepage/hero.jpg',
         imageAlt: 'Featured artwork',
     },
     selectedWorks: {
