@@ -28,7 +28,6 @@ RUN docker-php-ext-install bcmath
 RUN docker-php-ext-install pdo_pgsql
 RUN docker-php-ext-install mbstring
 RUN docker-php-ext-install zip
-RUN docker-php-ext-install opcache
 RUN a2enmod rewrite
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
