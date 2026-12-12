@@ -1,0 +1,48 @@
+import { Link } from '@inertiajs/react';
+import { formatLabel, formatPrice } from '@/lib/format';
+import type { Product } from '@/types';
+
+export function ProductCard({ product }: { product: Product }) {
+    return (
+        <Link
+            href={`/shop/${product.slug}`}
+            className="group block h-full focus-visible:ring-2 focus-visible:ring-atelier-ink focus-visible:ring-offset-2 focus-visible:ring-offset-atelier-bg focus-visible:outline-none"
+        >
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[2px] border border-atelier-border bg-atelier-surface">
+                {product.image_url ? (
+                    <img
+                        src={product.image_url}
+                        alt={product.name}
+                        className="h-full w-full object-cover transition-opacity duration-500 group-hover:opacity-90"
+                    />
+                ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
+                        <span className="h-10 w-10 border border-atelier-border" />
+                        <p className="text-[10px] uppercase tracking-[0.18em] text-atelier-muted">
+                            Image placeholder
+                        </p>
+                    </div>
+                )}
+            </div>
+
+            <div className="mt-4 flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                    <p className="text-[10px] uppercase tracking-[0.16em] text-atelier-muted">
+                        {product.category?.name ??
+                            formatLabel(product.product_type)}
+                    </p>
+                    <h3 className="mt-1 text-sm font-medium leading-5 text-atelier-ink">
+                        {product.name}
+                    </h3>
+                </div>
+                <p className="shrink-0 text-sm text-atelier-ink">
+                    {formatPrice(product.price)}
+                </p>
+            </div>
+
+            {product.stock === 0 ? (
+                <p className="mt-1 text-xs text-atelier-muted">Out of stock</p>
+            ) : null}
+        </Link>
+    );
+}
