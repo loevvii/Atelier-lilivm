@@ -29,6 +29,12 @@ if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
     php artisan migrate --force
 fi
 
+# Optional one-time administrator provisioning for Render plans without Shell.
+# The command is idempotent and never resets an existing administrator password.
+if [ "${SEED_ADMIN:-false}" = "true" ]; then
+    php artisan app:provision-admin
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
