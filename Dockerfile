@@ -1,3 +1,7 @@
+# Node is copied from the official image instead of adding the NodeSource
+# repository, which can reject newer Debian bases used by php:8.5-apache.
+FROM node:22-bookworm-slim AS node
+
 FROM php:8.5-apache
 
 ENV COMPOSER_ALLOW_SUPERUSER=1 \
@@ -12,16 +16,19 @@ RUN apt-get update \
         ca-certificates \
         curl \
         git \
-        gnupg \
         libfreetype6-dev \
         libicu-dev \
-        libjpeg62-turbo-dev \
+        libjpeg-dev \
         libonig-dev \
         libpng-dev \
         libpq-dev \
+        libstdc++6 \
+        libatomic1 \
         libzip-dev \
         unzip \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
         bcmath \
         gd \
@@ -29,12 +36,13 @@ RUN apt-get update \
         mbstring \
         opcache \
         pdo_pgsql \
-        pgsql \
         zip \
-    && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
-    && apt-get install -y --no-install-recommends nodejs \
-    && a2enmod rewrite \
-    && rm -rf /var/lib/apt/lists/*
+    && a2enmod rewrite
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -sf ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -sf ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
