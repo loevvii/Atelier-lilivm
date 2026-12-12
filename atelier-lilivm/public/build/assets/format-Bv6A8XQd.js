@@ -1,1 +1,0 @@
-function e(e){return new Intl.NumberFormat(`en-PH`,{style:`currency`,currency:`PHP`,minimumFractionDigits:2}).format(Number(e))}function t(e){return new Date(e).toLocaleString(`en-PH`,{year:`numeric`,month:`short`,day:`numeric`,hour:`2-digit`,minute:`2-digit`})}function n(e){return e.replace(/_/g,` `).replace(/\b\w/g,e=>e.toUpperCase())}export{n,e as r,t};
