@@ -49,7 +49,7 @@ export const preferredCategoryOrder: readonly string[] = [
 export const storefrontContent: StorefrontContent = {
     hero: {
         eyebrow: 'Prints, stickers, and enamel pins',
-        heading: 'Atelier',
+        heading: 'LILIVM',
         description:
             'Here you will find a selection of prints, stickers, and small pins created by me.',
         primaryCta: {
